@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Le Mie Finanze v2.4</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ice:#eef4fb;--ice2:#ddeaf7;--ice3:#c8daf2;
+  --blue:#2563a8;--blue2:#1a4a85;--blue3:#0f3060;
+  --accent:#1d72d2;--accent-s:#e8f3ff;--sky:#f0f7ff;--white:#fff;
+  --text:#0f2340;--text2:#3a5a80;--text3:#7a9bbf;
+  --border:#ccdcee;--border2:#afc8e0;
+  --green:#16865c;--green-bg:#e8f7f1;
+  --red:#c0392b;--red-bg:#fdecea;
+  --amber:#b45309;--amber-bg:#fef3cd;
+  --r:6px;--r2:10px;--r3:14px;
+  --shadow:0 1px 4px rgba(37,99,168,.08),0 4px 16px rgba(37,99,168,.06);
+  --shadow2:0 2px 8px rgba(37,99,168,.12),0 8px 32px rgba(37,99,168,.08);
+}
+body{background:var(--ice);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;min-height:100vh}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--ice2)}
+::-webkit-scrollbar-thumb{background:var(--ice3);border-radius:4px}
+#app{display:flex;height:100vh;overflow:hidden}
+#sidebar{width:230px;min-width:230px;background:var(--blue3);display:flex;flex-direction:column;overflow-y:auto}
+#main{flex:1;overflow-y:auto;background:var(--ice)}
+.sidebar-logo{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sidebar-logo h1{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:#fff;line-height:1.2}
+.sidebar-logo span{font-size:11px;color:rgba(255,255,255,.45);font-weight:300;letter-spacing:.06em;text-transform:uppercase}
+.user-badge{padding:14px 20px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px}
+.user-badge .av{width:30px;height:30px;border-radius:50%;background:var(--accent);border:2px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;flex-shrink:0;cursor:pointer}
+.user-badge .av:hover{background:var(--blue)}
+.user-badge .un{font-size:12px;font-weight:500;color:#fff}
+.user-badge .uc{font-size:10px;color:rgba(255,255,255,.4);cursor:pointer;margin-top:1px}
+.user-badge .uc:hover{color:rgba(255,255,255,.8);text-decoration:underline}
+nav{flex:1;padding:10px 0}
+.nav-sec{padding:10px 20px 3px;font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);font-weight:600}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 20px;cursor:pointer;color:rgba(255,255,255,.6);font-size:12.5px;transition:all .15s;border-left:2px solid transparent}
+.nav-item i{font-size:14px;width:16px;text-align:center;flex-shrink:0}
+.nav-item:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.9)}
+.nav-item.active{background:rgba(255,255,255,.12);color:#fff;border-left-color:rgba(255,255,255,.7)}
+.topbar{background:var(--white);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between}
+.topbar h2{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--text)}
+.topbar-actions{display:flex;gap:8px}
+.content{padding:24px 28px;animation:fadeUp .2s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--r3);padding:18px 22px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.card-title .ct-val{font-family:'DM Mono',monospace;font-size:14px;font-weight:500;color:var(--text);text-transform:none;letter-spacing:0}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--r);border:1px solid var(--border2);background:var(--white);color:var(--text2);font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .15s;font-weight:500}
+.btn:hover{background:var(--ice);border-color:var(--accent);color:var(--blue)}
+.btn-primary{background:var(--accent);border-color:var(--blue2);color:#fff}
+.btn-primary:hover{background:var(--blue2)}
+.btn-danger{border-color:#e8c0bc;color:var(--red)}.btn-danger:hover{background:var(--red-bg)}
+.btn-sm{padding:4px 9px;font-size:11px}
+.btn-success{border-color:#a8dcca;color:var(--green)}.btn-success:hover{background:var(--green-bg)}
+.btn-warn{border-color:#f5d88a;color:var(--amber)}.btn-warn:hover{background:var(--amber-bg)}
+.form-grid{display:grid;gap:12px}
+.form-grid-2{grid-template-columns:1fr 1fr}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group label{font-size:10.5px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.07em}
+.form-group input,.form-group select{background:var(--sky);border:1px solid var(--border);border-radius:var(--r);padding:8px 11px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border .15s}
+.form-group input:focus,.form-group select:focus{border-color:var(--accent);background:var(--white);box-shadow:0 0 0 3px rgba(29,114,210,.1)}
+.form-group select option{background:#fff}
+.pw-wrap{position:relative}
+.pw-wrap input{width:100%;padding-right:36px !important}
+.pw-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text3);font-size:15px;padding:2px;line-height:1}
+.pw-eye:hover{color:var(--blue)}
+.pw-strength{height:3px;border-radius:2px;margin-top:4px;transition:all .3s}
+.input-euro{position:relative}
+.input-euro span{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--text3);pointer-events:none}
+.input-euro input{padding-left:22px !important}
+.tbl-wrap{overflow-x:auto;border-radius:var(--r2);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:13px;background:var(--white)}
+table th{padding:9px 13px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);font-weight:600;background:var(--ice);border-bottom:1px solid var(--border);white-space:nowrap}
+table td{padding:10px 13px;border-bottom:1px solid var(--ice2);color:var(--text2)}
+table tr:last-child td{border-bottom:none}
+table tr:hover td{background:var(--sky);color:var(--text)}
+table tfoot td{background:var(--ice);border-top:2px solid var(--border);font-weight:600;color:var(--text)}
+.num{text-align:right;font-family:'DM Mono',monospace;font-size:12.5px}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.bs{background:var(--green-bg);color:var(--green);border:1px solid #b2e4d0}
+.be{background:var(--red-bg);color:var(--red);border:1px solid #f5c0bc}
+.bt{background:var(--accent-s);color:var(--blue);border:1px solid var(--ice3)}
+.bp{background:var(--ice2);color:var(--blue2);border:1px solid var(--border)}
+.bc{background:#f3e8ff;color:#7e22ce;border:1px solid #d8b4fe}
+.modal-overlay{position:fixed;inset:0;background:rgba(15,48,96,.5);display:flex;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(2px)}
+.modal{background:var(--white);border:1px solid var(--border);border-radius:var(--r3);padding:26px;width:480px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow2)}
+.modal h3{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;margin-bottom:20px;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:12px;display:flex;align-items:center;gap:8px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:13px;margin-bottom:20px}
+.metric{background:var(--white);border:1px solid var(--border);border-radius:var(--r3);padding:16px 18px;box-shadow:var(--shadow)}
+.metric .ml{font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.metric .mv{font-family:'DM Mono',monospace;font-size:19px;font-weight:500;color:var(--text)}
+.metric .ms{font-size:11px;color:var(--text3);margin-top:4px}
+.metric .stripe{height:3px;border-radius:2px;margin-bottom:12px}
+.alert{padding:10px 14px;border-radius:var(--r);font-size:12px;margin-bottom:14px;display:flex;align-items:flex-start;gap:8px}
+.alert i{margin-top:1px;flex-shrink:0}
+.alert-info{background:var(--accent-s);border:1px solid var(--ice3);color:var(--blue)}
+.alert-warn{background:var(--amber-bg);border:1px solid #f5d88a;color:var(--amber)}
+.alert-ok{background:var(--green-bg);border:1px solid #a8dcca;color:var(--green)}
+.err-msg{display:block;color:#c0392b;font-size:12px;margin-top:4px;padding:4px 8px;background:#fff0f0;border-radius:4px;}
+.err{color:var(--red);font-size:11px;margin-top:6px;padding:6px 10px;background:var(--red-bg);border-radius:var(--r);border:1px solid #f5c0bc;display:none}
+/* ── LOGIN SCREEN ── */
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#c8daf2 0%,#eef4fb 45%,#d4e7f7 100%)}
+.login-box{background:var(--white);border:1px solid var(--border);border-radius:20px;padding:40px 36px;width:420px;box-shadow:var(--shadow2)}
+.login-header{text-align:center;margin-bottom:28px}
+.login-header .logo{width:50px;height:50px;border-radius:50%;background:var(--blue3);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;box-shadow:0 4px 16px rgba(15,48,96,.2)}
+.login-header .logo i{font-size:22px;color:#fff}
+.login-header h1{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:var(--text);margin-bottom:4px}
+.login-header p{color:var(--text3);font-size:12px}
+.users-list{display:flex;flex-direction:column;gap:8px;margin-bottom:20px;max-height:240px;overflow-y:auto}
+.user-row{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--sky);border:1px solid var(--border);border-radius:var(--r2);cursor:pointer;transition:all .15s}
+.user-row:hover{background:var(--ice2);border-color:var(--accent)}
+.user-row .av{width:32px;height:32px;border-radius:50%;background:var(--blue3);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;flex-shrink:0}
+.user-row .info{flex:1}
+.user-row .info .name{font-size:13px;font-weight:500;color:var(--text)}
+.user-row .info .sub{font-size:10px;color:var(--text3)}
+.divider{display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--text3);font-size:11px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.new-user-section{display:flex;flex-direction:column;gap:8px}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN FIREBASE ══ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="logo-mark"><i class="ti ti-chart-pie-2"></i></div>
+    <h1>Le Mie Finanze</h1>
+    <p>Gestione Patrimonio &amp; Contabilità Personale</p>
+
+    <div style="display:flex;border-bottom:2px solid var(--border);margin-bottom:20px">
+      <div id="tab-login" onclick="switchTab('login')"
+        style="flex:1;text-align:center;padding:9px;font-size:13px;font-weight:600;cursor:pointer;
+               color:var(--accent);border-bottom:2px solid var(--accent);margin-bottom:-2px">Accedi</div>
+      <div id="tab-reg" onclick="switchTab('reg')"
+        style="flex:1;text-align:center;padding:9px;font-size:13px;font-weight:600;cursor:pointer;
+               color:var(--text3);border-bottom:2px solid transparent;margin-bottom:-2px">Crea Account</div>
+    </div>
+
+    <div id="form-login">
+      <div class="form-group" style="margin-bottom:12px">
+        <label>Email</label>
+        <input type="email" id="li-email" placeholder="nome@email.com">
+      </div>
+      <div class="form-group" style="margin-bottom:8px">
+        <label>Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="li-pw" placeholder="La tua password">
+          <button class="pw-eye" onclick="togglePw('li-pw',this)"><i class="ti ti-eye"></i></button>
+        </div>
+      </div>
+      <div style="text-align:right;margin-bottom:16px">
+        <span onclick="fbResetPw()" style="font-size:12px;color:var(--accent);cursor:pointer;text-decoration:underline">Password dimenticata?</span>
+      </div>
+      <div id="li-err" class="err-msg"></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:10px;margin-top:4px" onclick="fbLogin()">
+        <i class="ti ti-login"></i> Accedi
+      </button>
+    </div>
+
+    <div id="form-reg" style="display:none">
+      <div class="form-group" style="margin-bottom:12px">
+        <label>Nome</label>
+        <input type="text" id="re-nome" placeholder="es. Mario Rossi">
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label>Email</label>
+        <input type="email" id="re-email" placeholder="nome@email.com">
+      </div>
+      <div class="form-group" style="margin-bottom:12px">
+        <label>Password (min. 6 caratteri)</label>
+        <div class="pw-wrap">
+          <input type="password" id="re-pw" placeholder="Scegli una password">
+          <button class="pw-eye" onclick="togglePw('re-pw',this)"><i class="ti ti-eye"></i></button>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:16px">
+        <label>Conferma Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="re-pw2" placeholder="Ripeti la password">
+          <button class="pw-eye" onclick="togglePw('re-pw2',this)"><i class="ti ti-eye"></i></button>
+        </div>
+      </div>
+      <div id="re-err" class="err-msg"></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:10px;margin-top:4px" onclick="fbRegister()">
+        <i class="ti ti-user-plus"></i> Crea Account
+      </button>
+    </div>
+
+    <div id="auth-spinner" style="display:none;text-align:center;padding:20px">
+      <div style="font-size:32px;animation:lmf-spin 1s linear infinite;display:inline-block">⟳</div>
+      <div style="font-size:13px;color:var(--text3);margin-top:8px">Accesso in corso...</div>
+    </div>
+  </div>
+</div>
+<style>
+@keyframes lmf-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+</style>
+
+<!-- ══ APP ══ -->
+<div id="app" style="display:none">
+  <div id="sidebar">
+    <div class="sidebar-logo"><h1>Le Mie Finanze</h1><span>Patrimonio &amp; Contabilità</span></div>
+    <div class="user-badge">
+      <div class="av" id="sidebar-av" title="Impostazioni profilo" onclick="openProfiloModal()">?</div>
+      <div>
+        <div class="un" id="sidebar-un">Utente</div>
+        <div class="uc" onclick="logout()">cambia utente</div>
+      </div>
+    </div>
+    <nav>
+      <div class="nav-sec">Panoramica</div>
+      <div class="nav-item active" onclick="nav('dashboard')"><i class="ti ti-layout-dashboard"></i>Dashboard</div>
+      <div class="nav-sec">Piano dei Conti</div>
+      <div class="nav-item" onclick="nav('portafoglio-pdc')"><i class="ti ti-wallet"></i>Conti Portafoglio</div>
+      <div class="nav-item" onclick="nav('cat-spese')"><i class="ti ti-folders"></i>Categorie Spesa</div>
+      <div class="nav-item" onclick="nav('cat-ricavi')"><i class="ti ti-folders"></i>Categorie Ricavo</div>
+      <div class="nav-item" onclick="nav('spese-pdc')"><i class="ti ti-tag"></i>Voci di Spesa</div>
+      <div class="nav-item" onclick="nav('ricavi-pdc')"><i class="ti ti-tag"></i>Voci di Ricavo</div>
+      <div class="nav-sec">Movimenti</div>
+      <div class="nav-item" onclick="nav('mov-spese')"><i class="ti ti-minus-circle"></i>Inserisci Spese</div>
+      <div class="nav-item" onclick="nav('mov-ricavi')"><i class="ti ti-plus-circle"></i>Inserisci Ricavi</div>
+      <div class="nav-item" onclick="nav('mov-trasferimenti')"><i class="ti ti-arrows-exchange"></i>Trasferimenti</div>
+      <div class="nav-item" onclick="nav('mov-revisione')"><i class="ti ti-list-search"></i>Revisione</div>
+      <div class="nav-sec">Reportistica</div>
+      <div class="nav-item" onclick="nav('rep-portafoglio')"><i class="ti ti-building-bank"></i>Saldi Portafoglio</div>
+      <div class="nav-item" onclick="nav('rep-entrate-spese')"><i class="ti ti-scale"></i>Entrate &amp; Spese</div>
+      <div class="nav-item" onclick="nav('rep-mensile')"><i class="ti ti-calendar-stats"></i>Report Mensile</div>
+      <div class="nav-item" onclick="nav('rep-cat-mensile')"><i class="ti ti-chart-bar"></i>Report x Categoria</div>
+      <div class="nav-sec">Sistema</div>
+      <div class="nav-item" onclick="nav('archivio')"><i class="ti ti-database-export"></i>Backup / Ripristino</div>
+    </nav>
+  </div>
+  <div id="main">
+    <div class="topbar"><h2 id="page-title">Dashboard</h2><div class="topbar-actions" id="topbar-actions"></div></div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+<div id="modal-container"></div>
+
+<script>
+/* ══════════════════════════════════════════════════
+   VALUTA
+══════════════════════════════════════════════════ */
+const fmt = n => new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2}).format(isNaN(Number(n))?0:Number(n));
+const fmtN = n => new Intl.NumberFormat('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}).format(isNaN(Number(n))?0:Number(n));
+const toNum = v => {
+  if(v===null||v===undefined||v==='') return 0;
+  if(typeof v==='number') return isNaN(v)?0:v;
+  const s=String(v).trim().replace(/\s/g,'');
+  if(/^-?\d{1,3}(\.\d{3})*(,\d*)?$/.test(s)) return parseFloat(s.replace(/\./g,'').replace(',','.'))||0;
+  if(/^-?\d{1,3}(,\d{3})*(\.\d*)?$/.test(s)) return parseFloat(s.replace(/,/g,''))||0;
+  return parseFloat(s)||0;
+};
+function bindEuro(el){
+  el.dataset.raw='0';
+  el.addEventListener('focus',function(){const r=toNum(this.dataset.raw||this.value||'0');this.value=r===0?'':String(r).replace('.',',');this.dataset.editing='1';});
+  el.addEventListener('blur',function(){delete this.dataset.editing;const r=toNum(this.value);this.dataset.raw=String(r);this.value=r===0?'':fmtN(r);});
+  el.addEventListener('input',function(){this.value=this.value.replace(/[^\d.,\-]/g,'');});
+}
+function getEuro(el){return toNum(el.dataset.editing?el.value:(el.dataset.raw||el.value));}
+function setEuro(el,n){const v=isNaN(Number(n))?0:Number(n);el.dataset.raw=String(v);el.value=v===0?'':fmtN(v);}
+
+/* ══════════════════════════════════════════════════
+   CRYPTO PASSWORD  (SHA-256, uso locale)
+══════════════════════════════════════════════════ */
+async function hashPw(pw){
+  if(!pw) return '';
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pw));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+/* ══════════════════════════════════════════════════
+   DATA LAYER
+══════════════════════════════════════════════════ */
+let CU=null;
+/* ── FIREBASE DATA LAYER ──
+   _cache: copia locale per accesso sincrono
+   GP/GSV/GRV/GM: lettura da cache
+   SP/SSV/SRV/SM: scrittura cache + Firestore
+*/
+var _cache={portafoglio:[],spese_voci:[],ricavi_voci:[],movimenti:[]};
+var _fbUnsub=null;
+
+function _uDoc(){
+  if(!window._docRef||!CU) return null;
+  return window._docRef(CU);
+}
+async function _save(key,val){
+  var d=_uDoc();
+  if(!d) return;
+  var obj={}; obj[key]=JSON.parse(JSON.stringify(val));
+  try{ await window._setDoc(d,obj,{merge:true}); }catch(e){ console.warn('FB write:',e.message); }
+}
+function _startListener(){
+  if(_fbUnsub) _fbUnsub();
+  var d=_uDoc(); if(!d) return;
+  _fbUnsub=window._onSnapshot(d,function(snap){
+    if(!snap.exists) return;
+    var data=snap.data();
+    if(data.portafoglio) _cache.portafoglio=data.portafoglio;
+    if(data.spese_voci)  _cache.spese_voci=data.spese_voci;
+    if(data.ricavi_voci) _cache.ricavi_voci=data.ricavi_voci;
+    if(data.movimenti)   _cache.movimenti=data.movimenti;
+  });
+}
+function _stopListener(){ if(_fbUnsub){_fbUnsub();_fbUnsub=null;} }
+async function _loadAll(){
+  var d=_uDoc(); if(!d) return;
+  try{
+    var snap=await window._getDoc(d);
+    if(snap.exists){
+      var data=snap.data();
+      _cache.portafoglio=data.portafoglio||[];
+      _cache.spese_voci=data.spese_voci||[];
+      _cache.ricavi_voci=data.ricavi_voci||[];
+      _cache.movimenti=data.movimenti||[];
+    } else {
+      _cache={portafoglio:[],spese_voci:[],ricavi_voci:[],movimenti:[]};
+    }
+  }catch(e){ console.warn('FB load:',e.message); }
+}
+
+// Read from cache (synchronous - same API as before)
+const GP  = function(){ return _cache.portafoglio||[]; };
+const GSV = function(){ return _cache.spese_voci||[]; };
+const GRV = function(){ return _cache.ricavi_voci||[]; };
+const GM  = function(){ return _cache.movimenti||[]; };
+
+// Write: update cache + Firestore
+function SP(d)  { _cache.portafoglio=d; _save('portafoglio',d); }
+function SSV(d) { _cache.spese_voci=d;  _save('spese_voci',d); }
+function SRV(d) { _cache.ricavi_voci=d; _save('ricavi_voci',d); }
+function SM(d)  { _cache.movimenti=d;   _save('movimenti',d); }
+
+// Legacy localStorage stubs (used by backup/restore)
+var SK=function(k){ return 'lmf_'+CU+'_'+k; };
+var LD=function(k,d){ try{var v=localStorage.getItem(SK(k));return v?JSON.parse(v):d;}catch(e){return d||null;} };
+var SD=function(k,v){ localStorage.setItem(SK(k),JSON.stringify(v)); };
+var GUL=function(){ try{return JSON.parse(localStorage.getItem('lmf_users')||'[]');}catch(e){return[];} };
+var SUL=function(l){ localStorage.setItem('lmf_users',JSON.stringify(l)); };
+const td=()=>new Date().toISOString().split('T')[0];
+const fd=s=>{if(!s)return'—';const p=s.split('-');return`${p[2]}/${p[1]}/${p[0]}`;};
+
+/* ══════════════════════════════════════════════════
+   SALDI
+══════════════════════════════════════════════════ */
+
+const totPort=(d=null)=>GP().reduce((s,c)=>s+saldoConto(c.id,d),0);
+
+/* ══════════════════════════════════════════════════
+   UI HELPERS — password
+══════════════════════════════════════════════════ */
+function togglePw(id,btn){
+  const inp=document.getElementById(id);
+  if(!inp) return;
+  inp.type=inp.type==='password'?'text':'password';
+  btn.innerHTML=inp.type==='password'?'<i class="ti ti-eye"></i>':'<i class="ti ti-eye-off"></i>';
+}
+function checkStrength(inp,barId){
+  const pw=inp.value, bar=document.getElementById(barId); if(!bar) return;
+  let score=0;
+  if(pw.length>=4) score++;
+  if(pw.length>=8) score++;
+  if(/[A-Z]/.test(pw)) score++;
+  if(/[0-9]/.test(pw)) score++;
+  if(/[^A-Za-z0-9]/.test(pw)) score++;
+  const colors=['#e8e8e8','#e74c3c','#e67e22','#f1c40f','#2ecc71','#16865c'];
+  const widths=['0%','20%','40%','60%','80%','100%'];
+  bar.style.background=colors[score]; bar.style.width=widths[score];
+}
+
+
+/* ══════════════════════════════════════════════════
+   LOGIN — render lista utenti
+══════════════════════════════════════════════════ */
+/* ── FIREBASE AUTH FUNCTIONS ── */
+function switchTab(tab){
+  var isL=(tab==='login');
+  document.getElementById('form-login').style.display=isL?'':'none';
+  document.getElementById('form-reg').style.display=isL?'none':'';
+  document.getElementById('tab-login').style.color=isL?'var(--accent)':'var(--text3)';
+  document.getElementById('tab-login').style.borderBottomColor=isL?'var(--accent)':'transparent';
+  document.getElementById('tab-reg').style.color=isL?'var(--text3)':'var(--accent)';
+  document.getElementById('tab-reg').style.borderBottomColor=isL?'transparent':'var(--accent)';
+}
+function _showAuthLoading(show){
+  var sp=document.getElementById('auth-spinner');
+  var fl=document.getElementById('form-login');
+  var fr=document.getElementById('form-reg');
+  if(sp) sp.style.display=show?'block':'none';
+  if(fl) fl.style.display=show?'none':(document.getElementById('tab-login').style.color!=='var(--text3)'?'':'none');
+  if(fr) fr.style.display=show?'none':'none';
+  if(!show) switchTab('login');
+}
+function _showErr(id,msg){
+  var el=document.getElementById(id);
+  if(!el){ console.warn('_showErr: element not found:',id); return; }
+  el.textContent=msg; el.style.display='block';
+  setTimeout(function(){el.style.display='none';},5000);
+}
+async function fbLogin(){
+  var email=(document.getElementById('li-email')||{value:''}).value.trim();
+  var pw=(document.getElementById('li-pw')||{value:''}).value;
+  if(!email||!pw){_showErr('li-err','Inserisci email e password.');return;}
+  _showAuthLoading(true);
+  try{
+    await window._signIn(email,pw);
+  }catch(e){
+    _showAuthLoading(false);
+    var msg=e.code==='auth/wrong-password'||e.code==='auth/user-not-found'?'Email o password non corretti.':
+            e.code==='auth/invalid-email'?'Email non valida.':
+            e.code==='auth/too-many-requests'?'Troppi tentativi. Riprova tra qualche minuto.':
+            'Errore: '+e.message;
+    _showErr('li-err',msg);
+  }
+}
+async function fbRegister(){
+  var nome=(document.getElementById('re-nome')||{value:''}).value.trim();
+  var email=(document.getElementById('re-email')||{value:''}).value.trim();
+  var pw1=(document.getElementById('re-pw')||{value:''}).value;
+  var pw2=(document.getElementById('re-pw2')||{value:''}).value;
+  if(!nome){_showErr('re-err','Inserisci il tuo nome.');return;}
+  if(!email){_showErr('re-err','Inserisci la tua email.');return;}
+  if(pw1.length<6){_showErr('re-err','Password minima 6 caratteri.');return;}
+  if(pw1!==pw2){_showErr('re-err','Le password non coincidono.');return;}
+  _showAuthLoading(true);
+  try{
+    var cred=await window._createUser(email,pw1);
+    await window._updateProfile(cred.user,{displayName:nome});
+  }catch(e){
+    _showAuthLoading(false);
+    var msg=e.code==='auth/email-already-in-use'?'Email già registrata.':
+            e.code==='auth/invalid-email'?'Email non valida.':
+            e.code==='auth/weak-password'?'Password troppo debole.':
+            'Errore: '+e.message;
+    _showErr('re-err',msg);
+  }
+}
+async function fbResetPw(){
+  var email=(document.getElementById('li-email')||{value:''}).value.trim();
+  if(!email){_showErr('li-err','Inserisci prima la tua email.');return;}
+  try{
+    await window._resetPw(email);
+    showModal('<h3>Email inviata</h3><p style="color:var(--text2);font-size:13px;margin-bottom:16px">Controlla la tua casella di posta (anche spam) per il link di reset.</p><div class="modal-actions"><button class="btn btn-primary" onclick="closeModal()">OK</button></div>');
+  }catch(e){ _showErr('li-err','Errore: '+e.message); }
+}
+function logout(){
+  _stopListener();
+  CU=null;
+  _cache={portafoglio:[],spese_voci:[],ricavi_voci:[],movimenti:[]};
+  if(window._signOut) window._signOut();
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('app').style.display='none';
+  switchTab('login');
+}
+function renderLogin(){ /* legacy stub */ switchTab('login'); }
+async function doLogin(uid,displayName){
+  CU=uid;
+  var nome=displayName||uid;
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='flex';
+  var sn=document.getElementById('sidebar-uname'); if(sn) sn.textContent=nome;
+  var sa=document.getElementById('sidebar-avatar'); if(sa) sa.textContent=nome[0].toUpperCase();
+  await _loadAll();
+  _startListener();
+  nav('dashboard');
+  setTimeout(function(){ if(typeof mostraAvvisoBackup==='function') mostraAvvisoBackup(); },800);
+}
+
+function saldoConto(id, alData){
+  alData=(alData===undefined)?null:alData;
+  let s=0;const c=GP().find(x=>x.id===id);
+  if(c) s=toNum(c.saldoIniziale);
+  GM().forEach(m=>{
+    if(alData&&m.data>alData) return;
+    const imp=toNum(m.importo);
+    if(m.tipo==='ricavo'&&m.contoId===id) s+=imp;
+    if(m.tipo==='spesa'&&m.contoId===id) s-=imp;
+    if(m.tipo==='trasferimento'&&m.contoUscitaId===id) s-=imp;
+    if(m.tipo==='trasferimento'&&m.contoEntrata===id) s+=imp;
+  });
+  return s;
+}
+
+/* ══════════════════════════════════════════════════
+   UI HELPERS — password
+══════════════════════════════════════════════════ */
+function checkStrength(inp,barId){
+  const pw=inp.value, bar=document.getElementById(barId); if(!bar) return;
+  let score=0;
+  if(pw.length>=4) score++;
+  if(pw.length>=8) score++;
+  if(/[A-Z]/.test(pw)) score++;
+  if(/[0-9]/.test(pw)) score++;
+  if(/[^A-Za-z0-9]/.test(pw)) score++;
+  const colors=['#e8e8e8','#e74c3c','#e67e22','#f1c40f','#2ecc71','#16865c'];
+  const widths=['0%','20%','40%','60%','80%','100%'];
+  bar.style.background=colors[score]; bar.style.width=widths[score];
+}
+function showErr(id,msg){const el=document.getElementById(id);if(!el)return;el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',4000);}
+
+/* ══════════════════════════════════════════════════
+   LOGIN — render lista utenti
+══════════════════════════════════════════════════ */
+function renderLogin(){
+  const users=GUL();
+  const list=document.getElementById('users-list');
+  list.innerHTML='';
+  if(!users.length){
+    list.innerHTML='<p style="color:var(--text3);font-size:12px;text-align:center;padding:8px 0">Nessun profilo. Creane uno qui sotto.</p>';
+    return;
+  }
+  users.forEach(u=>{
+    const row=document.createElement('div');
+    row.className='user-row';
+    row.innerHTML=`<div class="av">${u.name[0].toUpperCase()}</div>
+      <div class="info"><div class="name">${u.name}</div><div class="sub">Ultimo accesso: ${u.lastLogin||'mai'} ${u.pwHash?'· 🔒 Password':'· ⚠️ Nessuna password'}</div></div>
+      <i class="ti ti-chevron-right" style="color:var(--text3);font-size:13px"></i>`;
+    row.onclick=()=>openLoginUser(u);
+    list.appendChild(row);
+  });
+}
+
+/* apre modal login per utente esistente */
+function openLoginUser(u){
+  if(!u.pwHash){
+    // nessuna password: accedi direttamente
+    doLogin(u.name); return;
+  }
+  showModal(`<h3><i class="ti ti-lock" style="color:var(--blue)"></i>Accedi come ${u.name}</h3>
+    <div class="form-group" style="margin-bottom:14px">
+      <label>Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="lm-pw" placeholder="Inserisci la tua password..." autofocus onkeydown="if(event.key==='Enter')doLoginModal('${u.name}')">
+        <button class="pw-eye" onclick="togglePw('lm-pw',this)"><i class="ti ti-eye"></i></button>
+      </div>
+    </div>
+    <div id="lm-err" class="err"></div>
+    <div class="modal-actions" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <button class="btn btn-warn" onclick="openForgotPw('${u.name}')"><i class="ti ti-key"></i>Password dimenticata</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="closeModal()">Annulla</button>
+        <button class="btn btn-primary" onclick="doLoginModal('${u.name}')"><i class="ti ti-login"></i>Accedi</button>
+      </div>
+    </div>`);
+  setTimeout(()=>(function(e){if(e)e.focus();})(document.getElementById('lm-pw')),80);
+}
+
+async function doLoginModal(name){
+  const pw=(document.getElementById('lm-pw')||{value:''}).value||'';
+  const users=GUL(); const u=users.find(x=>x.name===name);
+  if(!u){closeModal();return;}
+  const h=await hashPw(pw);
+  if(u.pwHash && u.pwHash!==h){showErr('lm-err','Password non corretta. Riprova.');return;}
+  closeModal(); doLogin(name);
+}
+
+/* ── PASSWORD DIMENTICATA ── */
+function openForgotPw(name){
+  const users=GUL(); const u=users.find(x=>x.name===name);
+  if(!u||!u.secQuestion){
+    closeModal();
+    showModal(`<h3><i class="ti ti-alert-triangle" style="color:var(--amber)"></i>Recupero non disponibile</h3>
+      <p style="color:var(--text2);font-size:13px;line-height:1.6">Nessuna domanda di sicurezza associata a questo profilo.<br>Non è possibile recuperare la password automaticamente.</p>
+      <div class="alert alert-info" style="margin-top:14px"><i class="ti ti-info-circle"></i>Per accedere è necessario ricordare la password, oppure eliminare il profilo e crearne uno nuovo (i dati verranno persi).</div>
+      <div class="modal-actions"><button class="btn" onclick="closeModal()">Chiudi</button><button class="btn btn-danger" onclick="deleteProfile('${name}')"><i class="ti ti-trash"></i>Elimina profilo</button></div>`);
+    return;
+  }
+  closeModal();
+  showModal(`<h3><i class="ti ti-key" style="color:var(--amber)"></i>Password Dimenticata</h3>
+    <p style="color:var(--text2);font-size:13px;margin-bottom:16px">Rispondi alla tua domanda di sicurezza per reimpostare la password.</p>
+    <div class="alert alert-info"><i class="ti ti-shield-check"></i><strong>${u.secQuestion}</strong></div>
+    <div class="form-group" style="margin:14px 0">
+      <label>La tua risposta</label>
+      <input type="text" id="fp-ans" placeholder="Risposta segreta..." onkeydown="if(event.key==='Enter')checkSecAnswer('${name}')">
+    </div>
+    <div id="fp-err" class="err"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="openLoginUser(GUL().find(x=>x.name==='${name}'))">← Indietro</button>
+      <button class="btn btn-primary" onclick="checkSecAnswer('${name}')"><i class="ti ti-check"></i>Verifica</button>
+    </div>`);
+  setTimeout(()=>(function(e){if(e)e.focus();})(document.getElementById('fp-ans')),80);
+}
+
+async function checkSecAnswer(name){
+  const ans=((document.getElementById('fp-ans')||{value:''}).value||'').trim().toLowerCase();
+  if(!ans){showErr('fp-err','Inserisci la risposta.');return;}
+  const users=GUL(); const u=users.find(x=>x.name===name);
+  const h=await hashPw(ans);
+  if(u.secAnswerHash!==h){showErr('fp-err','Risposta non corretta. Riprova.');return;}
+  // risposta corretta → form nuova password
+  closeModal();
+  showModal(`<h3><i class="ti ti-lock-open" style="color:var(--green)"></i>Nuova Password</h3>
+    <p style="color:var(--text2);font-size:13px;margin-bottom:16px">Imposta una nuova password per il profilo <strong>${name}</strong>.</p>
+    <div class="form-group" style="margin-bottom:12px">
+      <label>Nuova password</label>
+      <div class="pw-wrap"><input type="password" id="np-pw1" placeholder="Nuova password..." oninput="checkStrength(this,'np-str')" onkeydown="if(event.key==='Enter')document.getElementById('np-pw2').focus()">
+      <button class="pw-eye" onclick="togglePw('np-pw1',this)"><i class="ti ti-eye"></i></button></div>
+      <div id="np-str" class="pw-strength"></div>
+    </div>
+    <div class="form-group">
+      <label>Conferma password</label>
+      <div class="pw-wrap"><input type="password" id="np-pw2" placeholder="Ripeti..." onkeydown="if(event.key==='Enter')saveNewPw('${name}')">
+      <button class="pw-eye" onclick="togglePw('np-pw2',this)"><i class="ti ti-eye"></i></button></div>
+    </div>
+    <div id="np-err" class="err"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Annulla</button>
+      <button class="btn btn-primary" onclick="saveNewPw('${name}')"><i class="ti ti-check"></i>Salva Password</button>
+    </div>`);
+  setTimeout(()=>(function(e){if(e)e.focus();})(document.getElementById('np-pw1')),80);
+}
+
+async function saveNewPw(name){
+  const pw1=(document.getElementById('np-pw1')||{value:''}).value||'';
+  const pw2=(document.getElementById('np-pw2')||{value:''}).value||'';
+  if(pw1.length<4){showErr('np-err','Password troppo corta (minimo 4 caratteri).');return;}
+  if(pw1!==pw2){showErr('np-err','Le password non coincidono.');return;}
+  const users=GUL(); const u=users.find(x=>x.name===name);
+  u.pwHash=await hashPw(pw1);
+  SUL(users); closeModal();
+  // mostra conferma e poi login
+  showModal(`<h3><i class="ti ti-circle-check" style="color:var(--green)"></i>Password aggiornata</h3>
+    <div class="alert alert-ok"><i class="ti ti-check"></i>La password è stata reimpostata con successo.</div>
+    <div class="modal-actions"><button class="btn btn-primary" onclick="closeModal();openLoginUser(GUL().find(x=>x.name==='${name}'))"><i class="ti ti-login"></i>Accedi ora</button></div>`);
+}
+
+function deleteProfile(name){
+  conferma("Eliminare definitivamente il profilo <strong>"+name+"</strong>?<br>Tutti i dati verranno persi.",function(){
+  const users=GUL().filter(u=>u.name!==name);
+  SUL(users);
+  // cancella tutti i dati del profilo
+  Object.keys(localStorage).filter(k=>k.startsWith(`lmf_${name}_`)).forEach(k=>localStorage.removeItem(k));
+  closeModal(); renderLogin();
+}
+
+/* ── CREA UTENTE ── */
+async function createUser(){
+  const name=document.getElementById('nu-name').value.trim();
+  const pw=document.getElementById('nu-pw').value;
+  const pw2=document.getElementById('nu-pw2').value;
+  const sq=document.getElementById('nu-sq').value;
+  const sa=document.getElementById('nu-sa').value.trim();
+  if(!name){showErr('nu-err','Inserisci un nome utente.');return;}
+  if(pw.length<4){showErr('nu-err','Password minima 4 caratteri.');return;}
+  if(pw!==pw2){showErr('nu-err','Le password non coincidono.');return;}
+  if(!sq){showErr('nu-err','Seleziona una domanda di sicurezza.');return;}
+  if(!sa){showErr('nu-err','Inserisci la risposta di sicurezza.');return;}
+  const users=GUL();
+  if(users.find(u=>u.name===name)){showErr('nu-err','Utente già esistente.');return;}
+  const pwHash=await hashPw(pw);
+  const secAnswerHash=await hashPw(sa.toLowerCase());
+  users.push({name,pwHash,secQuestion:sq,secAnswerHash,lastLogin:null});
+  SUL(users);
+  ['nu-name','nu-pw','nu-pw2','nu-sa'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('nu-sq').value='';
+  document.getElementById('nu-str').style.width='0';
+  doLogin(name);
+}
+
+function doLogin(name){
+  CU=name;
+  const users=GUL(); const u=users.find(x=>x.name===name);
+  if(u) u.lastLogin=new Date().toLocaleDateString('it-IT');
+  SUL(users);
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='flex';
+  document.getElementById('sidebar-un').textContent=name;
+  document.getElementById('sidebar-av').textContent=name[0].toUpperCase();
+  nav('dashboard');
+  // mostra avviso backup dopo breve pausa
+  setTimeout(()=>mostraAvvisoBackup(), 600);
+}
+
+/* ── AVVISO BACKUP ── */
+function mostraAvvisoBackup(){
+  const keyUltimo = `lmf_${CU}_ultimo_backup`;
+  const ultimoStr = localStorage.getItem(keyUltimo);
+  const oggi = new Date();
+  let giorni = null;
+  let messaggio = '';
+  let livello = 'amber'; // 'amber' | 'red'
+
+  if(!ultimoStr){
+    // nessun backup mai eseguito
+    messaggio = 'Non hai mai eseguito un backup. I dati sono salvati solo nel browser e potrebbero andare persi.';
+    livello = 'red';
+  } else {
+    const ultimoData = new Date(ultimoStr);
+    giorni = Math.floor((oggi - ultimoData) / (1000*60*60*24));
+    if(giorni < 30) return; // meno di 30 giorni: nessun avviso
+    messaggio = `Ultimo backup eseguito <strong>${giorni} giorni fa</strong> (${ultimoData.toLocaleDateString('it-IT')}). È consigliabile farne uno nuovo.`;
+    livello = giorni > 60 ? 'red' : 'amber';
+  }
+
+  // crea banner fisso in cima al main
+  const existing = document.getElementById('backup-banner');
+  if(existing) existing.remove();
+
+  const banner = document.createElement('div');
+  banner.id = 'backup-banner';
+  banner.style.cssText = `
+    position:sticky;top:0;z-index:100;
+    background:${livello==='red'?'#2a1010':'#2a1e08'};
+    border-bottom:2px solid ${livello==='red'?'var(--red)':'var(--amber)'};
+    padding:10px 28px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    animation:slideDown .3s ease both;
+  `;
+
+  // aggiungi keyframe se non esiste
+  if(!document.getElementById('kf-slide')){
+    const style=document.createElement('style');
+    style.id='kf-slide';
+    style.textContent='@keyframes slideDown{from{opacity:0;transform:translateY(-100%)}to{opacity:1;transform:none}}';
+    document.head.appendChild(style);
+  }
+
+  banner.innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0">
+      <i class="ti ti-${livello==='red'?'alert-triangle':'database-export'}" style="font-size:16px;color:${livello==='red'?'var(--red)':'var(--amber)'};flex-shrink:0"></i>
+      <span style="font-size:12px;color:${livello==='red'?'#ffaaaa':'#fcd98a'};line-height:1.4">
+        <strong style="color:${livello==='red'?'#ff6b6b':'var(--amber)'}">Backup consigliato.</strong>
+        ${messaggio}
+      </span>
+    </div>
+    <div style="display:flex;gap:8px;flex-shrink:0">
+      <button onclick="nav('archivio');chiudiBanner()" style="
+        background:${livello==='red'?'var(--red)':'var(--amber)'};border:none;border-radius:var(--r);
+        padding:6px 12px;color:#fff;font-size:11px;font-family:'DM Sans',sans-serif;
+        font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px">
+        <i class="ti ti-download"></i>Fai backup ora
+      </button>
+      <button onclick="chiudiBanner()" style="
+        background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:var(--r);
+        padding:6px 10px;color:rgba(255,255,255,.6);font-size:11px;font-family:'DM Sans',sans-serif;
+        cursor:pointer" title="Chiudi avviso">
+        <i class="ti ti-x"></i>
+      </button>
+    </div>`;
+
+  // inserisci prima del contenuto (dopo topbar)
+  const main = document.getElementById('main');
+  main.insertBefore(banner, main.firstChild);
+}
+
+function chiudiBanner(){
+  (function(e){if(e)e.remove();})(document.getElementById('backup-banner'));
+}
+
+function logout(){
+  CU=null;
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('app').style.display='none';
+  renderLogin();
+}
+
+/* ── MODAL PROFILO (cambio password) ── */
+function openProfiloModal(){
+  showModal(`<h3><i class="ti ti-user-circle" style="color:var(--blue)"></i>Impostazioni Profilo</h3>
+    <p style="color:var(--text2);font-size:13px;margin-bottom:18px">Utente: <strong>${CU}</strong></p>
+    <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:10px">Cambia Password</div>
+    <div class="form-group" style="margin-bottom:10px">
+      <label>Password attuale</label>
+      <div class="pw-wrap"><input type="password" id="cp-old" placeholder="Password corrente...">
+      <button class="pw-eye" onclick="togglePw('cp-old',this)"><i class="ti ti-eye"></i></button></div>
+    </div>
+    <div class="form-grid form-grid-2">
+      <div class="form-group">
+        <label>Nuova password</label>
+        <div class="pw-wrap"><input type="password" id="cp-new1" placeholder="Nuova..." oninput="checkStrength(this,'cp-str')">
+        <button class="pw-eye" onclick="togglePw('cp-new1',this)"><i class="ti ti-eye"></i></button></div>
+        <div id="cp-str" class="pw-strength"></div>
+      </div>
+      <div class="form-group">
+        <label>Conferma nuova</label>
+        <div class="pw-wrap"><input type="password" id="cp-new2" placeholder="Ripeti...">
+        <button class="pw-eye" onclick="togglePw('cp-new2',this)"><i class="ti ti-eye"></i></button></div>
+      </div>
+    </div>
+    <div id="cp-err" class="err"></div>
+    <div id="cp-ok" class="alert alert-ok" style="display:none;margin-top:10px"><i class="ti ti-check"></i>Password aggiornata con successo!</div>
+    <div class="modal-actions" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <button class="btn btn-danger" onclick="deleteProfile('${CU}')"><i class="ti ti-trash"></i>Elimina profilo</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="closeModal()">Chiudi</button>
+        <button class="btn btn-primary" onclick="cambiaPassword()"><i class="ti ti-lock"></i>Aggiorna Password</button>
+      </div>
+    </div>`);
+}
+
+async function cambiaPassword(){
+  const oldPw=(document.getElementById('cp-old')||{value:''}).value||'';
+  const pw1=(document.getElementById('cp-new1')||{value:''}).value||'';
+  const pw2=(document.getElementById('cp-new2')||{value:''}).value||'';
+  const users=GUL(); const u=users.find(x=>x.name===CU);
+  if(u.pwHash){
+    const hOld=await hashPw(oldPw);
+    if(u.pwHash!==hOld){showErr('cp-err','La password attuale non è corretta.');return;}
+  }
+  if(pw1.length<4){showErr('cp-err','La nuova password deve avere almeno 4 caratteri.');return;}
+  if(pw1!==pw2){showErr('cp-err','Le password non coincidono.');return;}
+  u.pwHash=await hashPw(pw1);
+  SUL(users);
+  ['cp-old','cp-new1','cp-new2'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('cp-err').style.display='none';
+  const ok=document.getElementById('cp-ok'); if(ok){ok.style.display='flex';setTimeout(()=>ok.style.display='none',3000);}
+}
+
+/* ══════════════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════════════ */
+function nav(page){
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  const el=document.querySelector(`.nav-item[onclick*="${page}"]`);
+  if(el) el.classList.add('active');
+  const c=document.getElementById('content');
+  c.style.animation='none'; c.offsetHeight; c.style.animation='';
+  ({dashboard:renderDashboard,'portafoglio-pdc':renderPortPdc,
+    'cat-spese':()=>renderCatPdc('spesa'),'cat-ricavi':()=>renderCatPdc('ricavo'),
+    'spese-pdc':renderSpesePdc,'ricavi-pdc':renderRicaviPdc,
+    'mov-spese':renderMovSpese,'mov-ricavi':renderMovRicavi,
+    'mov-trasferimenti':renderMovTrasf,'mov-revisione':renderRevisione,
+    'rep-portafoglio':renderRepPort,'rep-entrate-spese':renderRepES,
+    'rep-mensile':renderRepMensile,'rep-cat-mensile':renderRepCatMensile,
+    'archivio':renderArchivio})[page]&&({dashboard:renderDashboard})[page](); /* see nav */
+}
+
+/* ══════════════════════════════════════════════════
+   DASHBOARD
+══════════════════════════════════════════════════ */
+function renderDashboard(){
+  document.getElementById('page-title').textContent='Dashboard';
+  document.getElementById('topbar-actions').innerHTML='';
+  const oggi=td(),movs=GM(),mese=oggi.substring(0,7);
+  const tot=totPort(oggi);
+  let ent=0,sp=0;
+  movs.forEach(m=>{
+    if(!m.data||m.data.substring(0,7)!==mese) return;
+    if(m.tipo==='ricavo') ent+=toNum(m.importo);
+    if(m.tipo==='spesa')  sp +=toNum(m.importo);
+  });
+  const netto=ent-sp; const conti=GP();
+  document.getElementById('content').innerHTML=`
+    <div class="metrics">
+      <div class="metric"><div class="stripe" style="background:var(--blue)"></div><div class="ml">Patrimonio totale</div><div class="mv" style="color:var(--blue);font-size:21px">${fmt(tot)}</div><div class="ms">al ${new Date().toLocaleDateString('it-IT')}</div></div>
+      <div class="metric"><div class="stripe" style="background:var(--green)"></div><div class="ml">Entrate del mese</div><div class="mv pos">${fmt(ent)}</div><div class="ms">${new Date().toLocaleDateString('it-IT',{month:'long',year:'numeric'})}</div></div>
+      <div class="metric"><div class="stripe" style="background:var(--red)"></div><div class="ml">Spese del mese</div><div class="mv neg">${fmt(sp)}</div><div class="ms">${new Date().toLocaleDateString('it-IT',{month:'long',year:'numeric'})}</div></div>
+      <div class="metric"><div class="stripe" style="background:${netto>=0?'var(--green)':'var(--red)'}"></div><div class="ml">Saldo netto mese</div><div class="mv ${netto>=0?'pos':'neg'}">${fmt(netto)}</div><div class="ms">entrate − spese</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card">
+        <div class="card-title">Conti portafoglio <span class="ct-val">${conti.length} conti</span></div>
+        ${!conti.length?`<div class="alert alert-info"><i class="ti ti-info-circle"></i>Nessun conto. <a href="#" onclick="nav('portafoglio-pdc')" style="color:var(--blue);font-weight:500">Aggiungi ora →</a></div>`:''}
+        ${conti.map(c=>{const s=saldoConto(c.id,oggi);return`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--ice2)">
+          <div><div style="font-size:12.5px;font-weight:500;color:var(--text)">${c.nome}</div><div style="font-size:10px;color:var(--text3)">${c.tipo}</div></div>
+          <div class="num ${s>=0?'pos':'neg'}" style="font-weight:500">${fmt(s)}</div></div>`;}).join('')}
+        ${conti.length?`<div style="display:flex;justify-content:space-between;padding:10px 0 0"><span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3)">Totale</span><span class="num pos" style="font-weight:600;font-size:14px">${fmt(tot)}</span></div>`:''}
+      </div>
+      <div class="card">
+        <div class="card-title">Ultimi movimenti</div>
+        ${!movs.length?`<div class="alert alert-info"><i class="ti ti-info-circle"></i>Nessun movimento registrato.</div>`:''}
+        ${movs.slice().sort((a,b)=>b.data.localeCompare(a.data)).slice(0,8).map(m=>`
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--ice2)">
+            <div style="flex:1;min-width:0;margin-right:10px">
+              <div style="font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)">${m.desc||m.voce||'—'}</div>
+              <div style="font-size:10px;color:var(--text3)">${fd(m.data)}${m.categoria?' · '+m.categoria:''}</div>
+            </div>
+            <div style="text-align:right">
+              <span class="badge ${m.tipo==='ricavo'?'bs':m.tipo==='spesa'?'be':'bt'}">${m.tipo}</span>
+              <div class="num ${m.tipo==='ricavo'?'pos':m.tipo==='spesa'?'neg':''}">${fmt(toNum(m.importo))}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+/* ══════════════════════════════════════════════════
+   PORTAFOGLIO PDC
+══════════════════════════════════════════════════ */
+function renderPortPdc(){
+  document.getElementById('page-title').textContent='Conti Portafoglio';
+  document.getElementById('topbar-actions').innerHTML=`<button class="btn btn-primary" onclick="openMPort()"><i class="ti ti-plus"></i>Nuovo conto</button>`;
+  const conti=GP(),oggi=td();
+  document.getElementById('content').innerHTML=`
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Codice</th><th>Nome Conto</th><th>Tipo</th><th>IBAN / Note</th><th style="text-align:right">Saldo Iniziale</th><th style="text-align:right">Saldo Attuale</th><th></th></tr></thead>
+      <tbody>
+        ${!conti.length?'<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text3)">Nessun conto inserito</td></tr>':''}
+        ${conti.map(c=>{const s=saldoConto(c.id,oggi);return`<tr>
+          <td><span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text3)">${c.codice}</span></td>
+          <td style="font-weight:500;color:var(--text)">${c.nome}</td>
+          <td><span class="badge bp">${c.tipo}</span></td>
+          <td style="font-size:12px;color:var(--text3)">${c.note||'—'}</td>
+          <td class="num">${fmt(toNum(c.saldoIniziale))}</td>
+          <td class="num ${s>=0?'pos':'neg'}" style="font-weight:500">${fmt(s)}</td>
+          <td style="white-space:nowrap"><button class="btn btn-sm" onclick="openMPort('${c.id}')"><i class="ti ti-pencil"></i></button> <button class="btn btn-sm btn-danger" onclick="delConto('${c.id}')"><i class="ti ti-trash"></i></button></td>
+        </tr>`;}).join('')}
+      </tbody>
+      ${conti.length?`<tfoot><tr><td colspan="4" style="font-size:11px">Totale Portafoglio</td><td class="num">${fmt(conti.reduce((s,c)=>s+toNum(c.saldoIniziale),0))}</td><td class="num pos">${fmt(totPort(oggi))}</td><td></td></tr></tfoot>`:''}
+    </table></div>`;
+}
+function openMPort(id){
+  id=(id===undefined)?null:id;
+  const conti=GP(),c=id?conti.find(x=>x.id===id):null;
+  const tipi=['Banca','Conto Corrente','Conto Deposito','Carta di Credito','Carta Prepagata','Titoli / Azioni','ETF / Fondi','Cassa Contante','Altro'];
+  showModal(`<h3>${c?'Modifica':'Nuovo'} Conto Portafoglio</h3>
+    <div class="form-grid form-grid-2">
+      <div class="form-group"><label>Codice</label><input id="mc" value="${c?c.codice:''}" placeholder="es. BNK001"></div>
+      <div class="form-group"><label>Nome Conto</label><input id="mn" value="${c?c.nome:''}" placeholder="es. Conto Intesa"></div>
+      <div class="form-group"><label>Tipo</label><select id="mt">${tipi.map(t=>`<option ${c&&c.tipo===t?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Saldo Iniziale (€)</label><div class="input-euro"><span>€</span><input type="text" id="ms" inputmode="decimal" placeholder="0,00"></div></div>
+    </div>
+    <div class="form-group" style="margin-top:12px"><label>IBAN / Note</label><input id="mno" value="${c?c.note||'':''}" placeholder="IBAN, istituto..."></div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal()">Annulla</button><button class="btn btn-primary" onclick="saveConto('${id||''}')"><i class="ti ti-check"></i>Salva</button></div>`);
+  const inp=document.getElementById('ms'); bindEuro(inp); if(c) setEuro(inp,toNum(c.saldoIniziale));
+}
+function saveConto(id){
+  const conti=GP(),nome=document.getElementById('mn').value.trim();
+  if(!nome){showErr('m-nome-err','Il nome è obbligatorio');return;}
+  const inp=document.getElementById('ms');
+  const obj={id:id||('c_'+Date.now()),codice:document.getElementById('mc').value.trim()||nome.substring(0,6).toUpperCase(),nome,tipo:document.getElementById('mt').value,saldoIniziale:getEuro(inp),note:document.getElementById('mno').value.trim()};
+  if(id){const i=conti.findIndex(x=>x.id===id);if(i>=0)conti[i]=obj;}else conti.push(obj);
+  SP(conti);closeModal();renderPortPdc();
+}
+function delConto(id){conferma("Eliminare questo conto?",function(){SP(GP().filter(c=>c.id!==id));renderPortPdc();});}
+
+/* ══════════════════════════════════════════════════
+   CATEGORIE PERSONALIZZATE
+══════════════════════════════════════════════════ */
+// Categorie di default se l'utente non ne ha ancora create
+const CAT_SP_DEFAULT=['Casa','Alimentari','Trasporti','Salute','Istruzione','Svago','Abbigliamento','Utenze','Assicurazioni','Tasse','Altro'];
+const CAT_RI_DEFAULT=['Lavoro','Pensione','Rendita','Interessi','Dividendi','Vendita','Rimborso','Altro'];
+
+function GCS(){return LD('cat_spese',null);}   // null = usa default
+function GCR(){return LD('cat_ricavi',null);}
+function SCS(d){SD('cat_spese',d);}
+function SCR(d){SD('cat_ricavi',d);}
+
+function getCat(tipo){
+  const saved = tipo==='spesa' ? GCS() : GCR();
+  if(saved && saved.length) return saved;
+  return tipo==='spesa' ? CAT_SP_DEFAULT : CAT_RI_DEFAULT;
+}
+
+// ── Render pagina categorie ──
+function renderCatPdc(tipo){
+  const label = tipo==='spesa' ? 'Spesa' : 'Ricavo';
+  const page  = tipo==='spesa' ? 'cat-spese' : 'cat-ricavi';
+  document.getElementById('page-title').textContent = `Categorie ${label}`;
+  document.getElementById('topbar-actions').innerHTML =
+    `<button class="btn btn-primary" onclick="openMCat('${tipo}')"><i class="ti ti-plus"></i>Nuova Categoria</button>`;
+  const cats = getCat(tipo);
+  // conta quante voci usano ciascuna categoria
+  const voci = tipo==='spesa' ? GSV() : GRV();
+  const movs = GM();
+  const usoCat = {};
+  cats.forEach(c=>usoCat[c]=0);
+  voci.forEach(v=>{if(usoCat[v.categoria]!==undefined) usoCat[v.categoria]++;});
+
+  document.getElementById('content').innerHTML=`
+    <div class="alert alert-info"><i class="ti ti-info-circle"></i>
+      Le categorie raggruppano le voci di ${label.toLowerCase()} nei report. Puoi aggiungere, rinominare o eliminare categorie.
+      Le categorie di default sono sempre disponibili anche se non compaiono qui.
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Categoria</th><th style="text-align:center">Voci collegate</th><th>Tipo</th><th></th></tr></thead>
+      <tbody>
+        ${!cats.length?'<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--text3)">Nessuna categoria</td></tr>':''}
+        ${cats.map((c,i)=>`<tr>
+          <td style="font-weight:500;color:var(--text)">${c}</td>
+          <td style="text-align:center">
+            <span class="badge ${usoCat[c]>0?'bs':'bp'}">${usoCat[c]||0} voci</span>
+          </td>
+          <td><span class="badge ${tipo==='spesa'?'be':'bs'}">${label}</span></td>
+          <td style="white-space:nowrap">
+            <button class="btn btn-sm" onclick="openMCat('${tipo}',${i})"><i class="ti ti-pencil"></i></button>
+            <button class="btn btn-sm btn-danger" onclick="delCat('${tipo}',${i})"><i class="ti ti-trash"></i></button>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table></div>`;
+}
+
+function openMCat(tipo, idx){
+  idx=(idx===undefined)?null:idx;
+  const cats = getCat(tipo);
+  const val  = idx!==null ? cats[idx] : '';
+  const label= tipo==='spesa'?'Spesa':'Ricavo';
+  showModal(`<h3>${idx!==null?'Rinomina':'Nuova'} Categoria ${label}</h3>
+    <div class="form-group" style="margin-bottom:16px">
+      <label>Nome Categoria</label>
+      <input id="cat-nome" value="${val}" placeholder="es. Salute, Affitti, Interessi..." autofocus
+        onkeydown="if(event.key==='Enter')saveCat('${tipo}',${idx})">
+    </div>
+    <div id="cat-err" class="err"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Annulla</button>
+      <button class="btn btn-primary" onclick="saveCat('${tipo}',${idx})"><i class="ti ti-check"></i>Salva</button>
+    </div>`);
+  setTimeout(()=>(function(e){if(e)e.focus();})(document.getElementById('cat-nome')),80);
+}
+
+function saveCat(tipo, idx){
+  const nome = (document.getElementById('cat-nome')||{value:''}).value.trim();
+  if(!nome){showErr('cat-err','Inserisci un nome per la categoria.');return;}
+  // Inizializza da default se non ancora custom
+  let cats = getCat(tipo).slice();
+  if(idx!==null && idx!==undefined && idx>=0) cats[idx]=nome;
+  else { if(cats.includes(nome)){showErr('cat-err','Categoria già esistente.');return;} cats.push(nome); }
+  tipo==='spesa'?SCS(cats):SCR(cats);
+  closeModal(); renderCatPdc(tipo);
+}
+
+function delCat(tipo, idx){
+  const cats = getCat(tipo);
+  const nome = cats[idx];
+  // controlla voci collegate
+  const voci = tipo==='spesa'?GSV():GRV();
+  const collegate = voci.filter(v=>v.categoria===nome).length;
+  const msg = collegate>0
+    ? `La categoria "${nome}" è usata da ${collegate} voci. Eliminandola, le voci rimarranno senza categoria.\n\nConfermi?`
+    : `Eliminare la categoria "${nome}"?`;
+  conferma(msg,function(){
+  const newCats = cats.filter((_,i)=>i!==idx);
+  tipo==='spesa'?SCS(newCats):SCR(newCats);
+  renderCatPdc(tipo);
+}
+
+/* ══════════════════════════════════════════════════
+   VOCI SPESA / RICAVO
+══════════════════════════════════════════════════ */
+function renderSpesePdc(){document.getElementById('page-title').textContent='Voci di Spesa';document.getElementById('topbar-actions').innerHTML=`<button class="btn btn-primary" onclick="openMVoce('spesa')"><i class="ti ti-plus"></i>Nuova voce</button>`;renderVociTab('spesa');}
+function renderRicaviPdc(){document.getElementById('page-title').textContent='Voci di Ricavo';document.getElementById('topbar-actions').innerHTML=`<button class="btn btn-primary" onclick="openMVoce('ricavo')"><i class="ti ti-plus"></i>Nuova voce</button>`;renderVociTab('ricavo');}
+function renderVociTab(tipo){
+  const voci=tipo==='spesa'?GSV():GRV();
+  document.getElementById('content').innerHTML=`
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Codice</th><th>Descrizione</th><th>Categoria</th><th>Note</th><th></th></tr></thead>
+      <tbody>
+        ${!voci.length?`<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text3)">Nessuna voce inserita</td></tr>`:''}
+        ${voci.map(v=>`<tr>
+          <td><span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text3)">${v.codice}</span></td>
+          <td style="font-weight:500;color:var(--text)">${v.nome}</td>
+          <td><span class="badge ${tipo==='spesa'?'be':'bs'}">${v.categoria||'—'}</span></td>
+          <td style="font-size:12px;color:var(--text3)">${v.note||'—'}</td>
+          <td><button class="btn btn-sm" onclick="openMVoce('${tipo}','${v.id}')"><i class="ti ti-pencil"></i></button> <button class="btn btn-sm btn-danger" onclick="delVoce('${tipo}','${v.id}')"><i class="ti ti-trash"></i></button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table></div>`;
+}
+function openMVoce(tipo, id){
+  id=(id===undefined)?null:id;
+  const voci=tipo==='spesa'?GSV():GRV(),v=id?voci.find(x=>x.id===id):null;
+  const cats=getCat(tipo);
+  showModal(`<h3>${v?'Modifica':'Nuova'} Voce ${tipo==='spesa'?'di Spesa':'di Ricavo'}</h3>
+    <div class="form-grid form-grid-2">
+      <div class="form-group"><label>Codice</label><input id="mc" value="${v?v.codice:''}" placeholder="es. SP001"></div>
+      <div class="form-group"><label>Descrizione</label><input id="mn" value="${v?v.nome:''}" placeholder="es. Supermercato"></div>
+      <div class="form-group"><label>Categoria</label><select id="mcat">${cats.map(c=>`<option ${v&&v.categoria===c?'selected':''}>${c}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Note</label><input id="mno" value="${v?v.note||'':''}" placeholder="Note..."></div>
+    </div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal()">Annulla</button><button class="btn btn-primary" onclick="saveVoce('${tipo}','${id||''}')"><i class="ti ti-check"></i>Salva</button></div>`);
+}
+function saveVoce(tipo,id){
+  const voci=tipo==='spesa'?GSV():GRV(),nome=document.getElementById('mn').value.trim();
+  if(!nome){showErr('m-voce-err','La descrizione è obbligatoria');return;}
+  const obj={id:id||('v_'+Date.now()),codice:document.getElementById('mc').value.trim()||nome.substring(0,6).toUpperCase(),nome,categoria:document.getElementById('mcat').value,note:document.getElementById('mno').value.trim()};
+  if(id){const i=voci.findIndex(x=>x.id===id);if(i>=0)voci[i]=obj;}else voci.push(obj);
+  tipo==='spesa'?SSV(voci):SRV(voci);closeModal();tipo==='spesa'?renderSpesePdc():renderRicaviPdc();
+}
+function delVoce(tipo,id){conferma('Eliminare questa voce?',function(){tipo==='spesa'?SSV(GSV().filter(v=>v.id!==id)):SRV(GRV().filter(v=>v.id!==id));tipo==='spesa'?renderSpesePdc():renderRicaviPdc();});}
+
+/* ══════════════════════════════════════════════════
+   MOVIMENTI
+══════════════════════════════════════════════════ */
+function catDaVoce(tipo,voceId){const v=(tipo==='spesa'?GSV():GRV()).find(x=>x.id===voceId);return v?v.categoria||'':(getCat(tipo)[0]||'');}
+function aggiornaCategoria(tipo){const sel=document.getElementById('m-voce'),inp=document.getElementById('m-categoria');if(inp&&sel) inp.value=catDaVoce(tipo,sel.value);}
+
+function formSpesaRicavo(tipo){
+  const voci=tipo==='spesa'?GSV():GRV(),conti=GP();
+  if(!voci.length||!conti.length) return`<div class="alert alert-warn"><i class="ti ti-alert-triangle"></i>Prima definisci almeno una <strong>Voce</strong> e un <strong>Conto Portafoglio</strong>.</div>`;
+  const pv=voci[0];
+  return`<div class="card">
+    <div class="card-title">Nuovo ${tipo==='spesa'?'Addebito':'Accredito'}</div>
+    <div class="form-grid form-grid-2">
+      <div class="form-group"><label>Data</label><input type="date" id="m-data" value="${td()}"></div>
+      <div class="form-group"><label>Importo (€)</label><div class="input-euro"><span>€</span><input type="text" id="m-importo" inputmode="decimal" placeholder="0,00"></div></div>
+      <div class="form-group"><label>Voce ${tipo==='spesa'?'di Spesa':'di Ricavo'}</label>
+        <select id="m-voce" onchange="aggiornaCategoria('${tipo}')">${voci.map(v=>`<option value="${v.id}">${v.codice} — ${v.nome}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Categoria</label><input id="m-categoria" value="${pv?pv.categoria||'':''}" readonly style="background:var(--ice2);color:var(--text2)"></div>
+      <div class="form-group"><label>Conto Portafoglio</label><select id="m-conto">${conti.map(c=>`<option value="${c.id}">${c.codice} — ${c.nome}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Descrizione / Note</label><input type="text" id="m-desc" placeholder="Descrizione libera..."></div>
+    </div>
+    <div style="margin-top:16px;display:flex;justify-content:flex-end">
+      <button class="btn ${tipo==='spesa'?'btn-danger':'btn-success'}" onclick="inserMov('${tipo}')"><i class="ti ti-check"></i>Registra ${tipo==='spesa'?'Spesa':'Ricavo'}</button>
+    </div>
+  </div><div id="mov-recenti"></div>`;
+}
+function renderMovSpese(){document.getElementById('page-title').textContent='Inserimento Spese';document.getElementById('topbar-actions').innerHTML='';document.getElementById('content').innerHTML=formSpesaRicavo('spesa');if(GSV().length&&GP().length){bindEuro(document.getElementById('m-importo'));renderMovRecenti('spesa');}}
+function renderMovRicavi(){document.getElementById('page-title').textContent='Inserimento Ricavi';document.getElementById('topbar-actions').innerHTML='';document.getElementById('content').innerHTML=formSpesaRicavo('ricavo');if(GRV().length&&GP().length){bindEuro(document.getElementById('m-importo'));renderMovRecenti('ricavo');}}
+
+function renderMovTrasf(){
+  document.getElementById('page-title').textContent='Trasferimenti tra Conti';
+  document.getElementById('topbar-actions').innerHTML='';
+  const conti=GP();
+  if(conti.length<2){document.getElementById('content').innerHTML=`<div class="alert alert-warn"><i class="ti ti-alert-triangle"></i>Servono almeno due conti. <a href="#" onclick="nav('portafoglio-pdc')" style="color:var(--amber);font-weight:500">Aggiungi conti →</a></div>`;return;}
+  document.getElementById('content').innerHTML=`
+    <div class="card">
+      <div class="card-title">Nuovo Trasferimento</div>
+      <div class="form-grid form-grid-2">
+        <div class="form-group"><label>Data</label><input type="date" id="m-data" value="${td()}"></div>
+        <div class="form-group"><label>Importo (€)</label><div class="input-euro"><span>€</span><input type="text" id="m-importo" inputmode="decimal" placeholder="0,00"></div></div>
+        <div class="form-group"><label>Da Conto (uscita)</label><select id="m-uscita">${conti.map(c=>`<option value="${c.id}">${c.codice} — ${c.nome}</option>`).join('')}</select></div>
+        <div class="form-group"><label>A Conto (entrata)</label><select id="m-entrata">${conti.map(c=>`<option value="${c.id}">${c.codice} — ${c.nome}</option>`).join('')}</select></div>
+      </div>
+      <div class="form-group" style="margin-top:12px"><label>Descrizione / Note</label><input type="text" id="m-desc" placeholder="Descrizione..."></div>
+      <div style="margin-top:16px;display:flex;justify-content:flex-end"><button class="btn btn-primary" onclick="inserTrasf()"><i class="ti ti-arrows-exchange"></i>Registra Trasferimento</button></div>
+    </div><div id="mov-recenti"></div>`;
+  bindEuro(document.getElementById('m-importo'));renderMovRecenti('trasferimento');
+}
+function inserMov(tipo){
+  const data=document.getElementById('m-data').value,importo=getEuro(document.getElementById('m-importo'));
+  const voceId=document.getElementById('m-voce').value,contoId=document.getElementById('m-conto').value;
+  const desc=document.getElementById('m-desc').value.trim(),categoria=(document.getElementById('m-categoria')||{value:''}).value||catDaVoce(tipo,voceId);
+  if(!data||!importo||importo<=0){showErr('m-ins-err','Compila data e importo');return;}
+  const voci=tipo==='spesa'?GSV():GRV(),voce=voci.find(v=>v.id===voceId);
+  const movs=GM();
+  movs.push({id:'m_'+Date.now()+'_'+Math.random().toString(36).substr(2,4),tipo,data,importo,voceId,voce:voce?voce.nome:'',categoria,contoId,desc,creato:new Date().toISOString()});
+  SM(movs);
+  const inp=document.getElementById('m-importo');inp.value='';inp.dataset.raw='0';
+  document.getElementById('m-desc').value='';renderMovRecenti(tipo);
+}
+function inserTrasf(){
+  const data=document.getElementById('m-data').value,importo=getEuro(document.getElementById('m-importo'));
+  const uscita=document.getElementById('m-uscita').value,entrata=document.getElementById('m-entrata').value;
+  if(!data||!importo||importo<=0){showErr('m-ins-err','Compila data e importo');return;}
+  if(uscita===entrata){showErr('m-ins-err','I due conti devono essere diversi');return;}
+  const cU=GP().find(c=>c.id===uscita),cE=GP().find(c=>c.id===entrata);
+  const movs=GM();
+  movs.push({id:'m_'+Date.now()+'_'+Math.random().toString(36).substr(2,4),tipo:'trasferimento',data,importo,contoUscitaId:uscita,contoEntrata:entrata,voce:`${(cU&&cU.nome)||''} → ${(cE&&cE.nome)||''}`,desc:document.getElementById('m-desc').value.trim(),creato:new Date().toISOString()});
+  SM(movs);const inp=document.getElementById('m-importo');inp.value='';inp.dataset.raw='0';
+  document.getElementById('m-desc').value='';renderMovRecenti('trasferimento');
+}
+function renderMovRecenti(tipo){
+  const el=document.getElementById('mov-recenti');if(!el)return;
+  const movs=GM().filter(m=>m.tipo===tipo).sort((a,b)=>b.data.localeCompare(a.data)).slice(0,10);
+  if(!movs.length){el.innerHTML='<p style="color:var(--text3);font-size:12px;padding:8px 0">Nessun movimento recente.</p>';return;}
+  el.innerHTML=`<div class="card"><div class="card-title">Ultimi 10 movimenti</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Data</th><th>Voce</th><th>Categoria</th><th>Conto</th><th>Descrizione</th><th style="text-align:right">Importo</th><th></th></tr></thead>
+      <tbody>${movs.map(m=>{const c=m.tipo==='trasferimento'?{nome:m.voce}:GP().find(x=>x.id===m.contoId);return`<tr>
+        <td>${fd(m.data)}</td><td style="color:var(--text)">${m.voce||'—'}</td>
+        <td>${m.categoria?`<span class="badge bc">${m.categoria}</span>`:'—'}</td>
+        <td style="font-size:11px;color:var(--text3)">${c?c.nome:'—'}</td>
+        <td style="font-size:12px;color:var(--text3)">${m.desc||'—'}</td>
+        <td class="num ${m.tipo==='ricavo'?'pos':m.tipo==='spesa'?'neg':''}">${fmt(toNum(m.importo))}</td>
+        <td><button class="btn btn-sm btn-danger" onclick="delMov('${m.id}',true)"><i class="ti ti-trash"></i></button></td>
+      </tr>`;}).join('')}</tbody>
+    </table></div></div>`;
+}
+function delMov(id, r){
+  r=(r===undefined)?false:r;conferma('Eliminare questo movimento?',function(){SM(GM().filter(m=>m.id!==id));if(r)renderRevisione();});}
+
+/* ══════════════════════════════════════════════════
+   REVISIONE
+══════════════════════════════════════════════════ */
+function renderRevisione(){
+  document.getElementById('page-title').textContent='Revisione Movimenti';
+  document.getElementById('topbar-actions').innerHTML='';
+  const movs=GM(),anni=[...new Set(movs.map(m=>m.data?m.data.substring(0,4):null).filter(Boolean))].sort().reverse();
+  const stl=`style="padding:6px 10px;font-size:12px;background:var(--sky);border:1px solid var(--border);border-radius:var(--r);color:var(--text);font-family:'DM Sans',sans-serif;outline:none"`;
+  document.getElementById('content').innerHTML=`
+    <div class="card" style="margin-bottom:14px">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <select id="ft" onchange="renderRevTable()" ${stl}><option value="">Tutti i tipi</option><option value="spesa">Spese</option><option value="ricavo">Ricavi</option><option value="trasferimento">Trasferimenti</option></select>
+        <select id="fa" onchange="renderRevTable()" ${stl}><option value="">Tutti gli anni</option>${anni.map(a=>`<option value="${a}">${a}</option>`).join('')}</select>
+        <select id="fm" onchange="renderRevTable()" ${stl}><option value="">Tutti i mesi</option>${['01','02','03','04','05','06','07','08','09','10','11','12'].map((m,i)=>`<option value="${m}">${['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'][i]}</option>`).join('')}</select>
+        <input type="text" id="fq" placeholder="Cerca..." oninput="renderRevTable()" ${stl} style="width:190px">
+      </div>
+    </div><div id="rev-table"></div>`;
+  renderRevTable();
+}
+function renderRevTable(){
+  const tipo=(document.getElementById('ft')||{value:''}).value||'',anno=(document.getElementById('fa')||{value:''}).value||'';
+  const mese=(document.getElementById('fm')||{value:''}).value||'',q=((document.getElementById('fq')||{value:''}).value||'').toLowerCase();
+  let movs=GM();
+  if(tipo) movs=movs.filter(m=>m.tipo===tipo);
+  if(anno) movs=movs.filter(m=>m.data && m.data.startsWith(anno));
+  if(mese) movs=movs.filter(m=>(m.data||"").substring(5,7)===mese);
+  if(q)    movs=movs.filter(m=>(m.voce||'').toLowerCase().includes(q)||(m.desc||'').toLowerCase().includes(q)||(m.categoria||'').toLowerCase().includes(q));
+  movs.sort((a,b)=>b.data.localeCompare(a.data));
+  const el=document.getElementById('rev-table');if(!el)return;
+  if(!movs.length){el.innerHTML='<p style="color:var(--text3);font-size:13px">Nessun movimento trovato.</p>';return;}
+  el.innerHTML=`<div class="card"><div class="card-title">${movs.length} movimenti trovati</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Data</th><th>Tipo</th><th>Voce</th><th>Categoria</th><th>Conto</th><th>Descrizione</th><th style="text-align:right">Importo</th><th></th></tr></thead>
+      <tbody>${movs.map(m=>{const c=m.tipo==='trasferimento'?null:GP().find(x=>x.id===m.contoId);return`<tr>
+        <td style="white-space:nowrap;color:var(--text)">${fd(m.data)}</td>
+        <td><span class="badge ${m.tipo==='ricavo'?'bs':m.tipo==='spesa'?'be':'bt'}">${m.tipo}</span></td>
+        <td style="color:var(--text)">${m.voce||'—'}</td>
+        <td>${m.categoria?`<span class="badge bc">${m.categoria}</span>`:'—'}</td>
+        <td style="font-size:11px;color:var(--text3)">${m.tipo==='trasferimento'?m.voce:c?c.nome:'—'}</td>
+        <td style="font-size:12px;color:var(--text3)">${m.desc||'—'}</td>
+        <td class="num ${m.tipo==='ricavo'?'pos':m.tipo==='spesa'?'neg':''}">${fmt(toNum(m.importo))}</td>
+        <td style="white-space:nowrap">
+          <button class="btn btn-sm" onclick="openMModMov('${m.id}')"><i class="ti ti-pencil"></i></button>
+          <button class="btn btn-sm btn-danger" onclick="delMov('${m.id}',true)"><i class="ti ti-trash"></i></button>
+        </td></tr>`;}).join('')}</tbody>
+    </table></div></div>`;
+}
+function openMModMov(id){
+  const movs=GM(),m=movs.find(x=>x.id===id);if(!m)return;
+  const conti=GP();let vC='',cC='';
+  if(m.tipo!=='trasferimento'){
+    const voci=m.tipo==='spesa'?GSV():GRV();
+    vC=`<div class="form-group"><label>Voce</label><select id="mmv" onchange="aggiornaCategoriaMod('${m.tipo}')">${voci.map(v=>`<option value="${v.id}" ${v.id===m.voceId?'selected':''}>${v.nome}</option>`).join('')}</select></div>
+        <div class="form-group"><label>Categoria</label><input id="mm-cat" value="${m.categoria||''}" readonly style="background:var(--ice2);color:var(--text2)"></div>`;
+    cC=`<div class="form-group"><label>Conto</label><select id="mmc">${conti.map(c=>`<option value="${c.id}" ${c.id===m.contoId?'selected':''}>${c.nome}</option>`).join('')}</select></div>`;
+  } else {
+    cC=`<div class="form-group"><label>Da Conto</label><select id="mmu">${conti.map(c=>`<option value="${c.id}" ${c.id===m.contoUscitaId?'selected':''}>${c.nome}</option>`).join('')}</select></div>
+        <div class="form-group"><label>A Conto</label><select id="mme">${conti.map(c=>`<option value="${c.id}" ${c.id===m.contoEntrata?'selected':''}>${c.nome}</option>`).join('')}</select></div>`;
+  }
+  showModal(`<h3>Modifica Movimento</h3>
+    <div class="form-grid form-grid-2">
+      <div class="form-group"><label>Data</label><input type="date" id="mmd" value="${m.data}"></div>
+      <div class="form-group"><label>Importo (€)</label><div class="input-euro"><span>€</span><input type="text" id="mmi" inputmode="decimal"></div></div>
+      ${vC}${cC}
+    </div>
+    <div class="form-group" style="margin-top:12px"><label>Descrizione</label><input type="text" id="mmde" value="${m.desc||''}"></div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal()">Annulla</button><button class="btn btn-primary" onclick="saveModMov('${id}','${m.tipo}')"><i class="ti ti-check"></i>Salva</button></div>`);
+  const inp=document.getElementById('mmi');bindEuro(inp);setEuro(inp,toNum(m.importo));
+}
+function aggiornaCategoriaMod(tipo){const sel=document.getElementById('mmv'),inp=document.getElementById('mm-cat');if(inp&&sel) inp.value=catDaVoce(tipo,sel.value);}
+function saveModMov(id,tipo){
+  const movs=GM(),i=movs.findIndex(x=>x.id===id);if(i<0)return;
+  const m={...movs[i]};
+  m.data=document.getElementById('mmd').value;m.importo=getEuro(document.getElementById('mmi'));m.desc=document.getElementById('mmde').value;
+  if(tipo!=='trasferimento'){
+    const vEl=document.getElementById('mmv');if(vEl){m.voceId=vEl.value;const vo=(tipo==='spesa'?GSV():GRV()).find(v=>v.id===m.voceId);m.voce=vo?vo.nome:m.voce;m.categoria=vo?vo.categoria||'':m.categoria;}
+    m.contoId=(document.getElementById('mmc')||{value:''}).value||m.contoId;
+  } else {
+    m.contoUscitaId=document.getElementById('mmu').value;m.contoEntrata=document.getElementById('mme').value;
+    const cU=GP().find(c=>c.id===m.contoUscitaId),cE=GP().find(c=>c.id===m.contoEntrata);
+    m.voce=`${(cU&&cU.nome)||''} → ${(cE&&cE.nome)||''}`;
+  }
+  movs[i]=m;SM(movs);closeModal();renderRevisione();
+}
+
+/* ══════════════════════════════════════════════════
+   REPORT 1 — PORTAFOGLIO
+══════════════════════════════════════════════════ */
+function renderRepPort(){
+  document.getElementById('page-title').textContent='Saldi Portafoglio';
+  document.getElementById('topbar-actions').innerHTML=`<button class="btn" onclick="stampaPagina()"><i class="ti ti-printer"></i>Stampa / PDF</button>`;
+  document.getElementById('content').innerHTML=`
+    <div class="card" style="margin-bottom:14px"><div style="display:flex;align-items:center;gap:12px">
+      <span style="font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em">Saldi al</span>
+      <input type="date" id="rp-data" value="${td()}" oninput="aggRepPort()" style="padding:7px 11px;font-size:13px;background:var(--sky);border:1px solid var(--border);border-radius:var(--r);color:var(--text);font-family:'DM Sans',sans-serif;outline:none">
+    </div></div><div id="rp-content"></div>`;
+  aggRepPort();
+}
+function aggRepPort(){
+  const data=(document.getElementById('rp-data')||{value:''}).value||td();
+  const conti=GP(),saldi=conti.map(c=>({...c,saldo:saldoConto(c.id,data)}));
+  const tot=saldi.reduce((s,c)=>s+c.saldo,0);
+  const byTipo={};saldi.forEach(c=>{byTipo[c.tipo]=byTipo[c.tipo]||[];byTipo[c.tipo].push(c);});
+  document.getElementById('rp-content').innerHTML=`
+    <div class="card" id="print-area">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid var(--ice2)">
+        <div><div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);font-weight:600;margin-bottom:4px">Prospetto Patrimoniale</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--text)">Saldi Portafoglio al ${fd(data)}</div></div>
+        <div style="text-align:right"><div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:4px">Totale Patrimonio</div>
+        <div style="font-family:'DM Mono',monospace;font-size:22px;font-weight:500;color:var(--blue)">${fmt(tot)}</div></div>
+      </div>
+      ${Object.entries(byTipo).map(([tipo,list])=>`
+        <div style="margin-bottom:18px">
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);font-weight:600;padding:6px 0;border-bottom:1px solid var(--border)">${tipo}</div>
+          <div class="tbl-wrap" style="border-radius:0;border:none;border-bottom:1px solid var(--border)">
+            <table><thead><tr><th>Codice</th><th>Conto</th><th>Note</th><th style="text-align:right">Saldo Iniziale</th><th style="text-align:right">Saldo al ${fd(data)}</th></tr></thead>
+            <tbody>${list.map(c=>`<tr><td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text3)">${c.codice}</td><td style="font-weight:500;color:var(--text)">${c.nome}</td><td style="font-size:12px;color:var(--text3)">${c.note||'—'}</td><td class="num">${fmt(toNum(c.saldoIniziale))}</td><td class="num ${c.saldo>=0?'pos':'neg'}" style="font-weight:500">${fmt(c.saldo)}</td></tr>`).join('')}</tbody>
+            <tfoot><tr><td colspan="3" style="font-size:11px">Subtotale ${tipo}</td><td class="num">${fmt(list.reduce((s,c)=>s+toNum(c.saldoIniziale),0))}</td><td class="num ${list.reduce((s,c)=>s+c.saldo,0)>=0?'pos':'neg'}">${fmt(list.reduce((s,c)=>s+c.saldo,0))}</td></tr></tfoot>
+            </table>
+          </div>
+        </div>`).join('')}
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0 0;border-top:2px solid var(--blue3)">
+        <span style="font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:600;color:var(--text)">TOTALE PATRIMONIO</span>
+        <span style="font-family:'DM Mono',monospace;font-size:20px;font-weight:500;color:var(--blue)">${fmt(tot)}</span>
+      </div>
+    </div>`;
+}
+
+/* ══════════════════════════════════════════════════
+   REPORT 2 — ENTRATE & SPESE
+══════════════════════════════════════════════════ */
+function renderRepES(){
+  document.getElementById('page-title').textContent='Prospetto Entrate e Spese';
+  document.getElementById('topbar-actions').innerHTML=`<button class="btn" onclick="stampaPagina()"><i class="ti ti-printer"></i>Stampa / PDF</button>`;
+  const anni=[...new Set(GM().map(m=>m.data?m.data.substring(0,4):null).filter(Boolean))].sort().reverse();
+  const annoSel=anni[0]||new Date().getFullYear().toString();
+  const stl=`style="padding:7px 11px;font-size:13px;background:var(--sky);border:1px solid var(--border);border-radius:var(--r);color:var(--text);font-family:'DM Sans',sans-serif;outline:none"`;
+  document.getElementById('content').innerHTML=`
+    <div class="card" style="margin-bottom:14px"><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <span style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em">Anno</span>
+      <select id="re-anno" onchange="aggRepES()" ${stl}>${anni.map(a=>`<option value="${a}" ${a===annoSel?'selected':''}>${a}</option>`).join('')}<option value="">Tutti gli anni</option></select>
+      <span style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em">Dal</span>
+      <input type="date" id="re-dal" onchange="aggRepES()" ${stl}>
+      <span style="font-size:11px;color:var(--text3)">al</span>
+      <input type="date" id="re-al" value="${td()}" onchange="aggRepES()" ${stl}>
+    </div></div><div id="re-content"></div>`;
+  aggRepES();
+}
+function aggRepES(){
+  const anno=(document.getElementById('re-anno')||{value:''}).value||'',dal=(document.getElementById('re-dal')||{value:''}).value||'',al=(document.getElementById('re-al')||{value:''}).value||td();
+  const movs=GM().filter(m=>{if(!m.data)return false;if(anno&&!m.data.startsWith(anno))return false;if(dal&&m.data<dal)return false;if(al&&m.data>al)return false;return true;});
+  const vSp={},vRi={};
+  movs.forEach(m=>{if(m.tipo==='spesa')vSp[m.voceId]=(vSp[m.voceId]||0)+toNum(m.importo);if(m.tipo==='ricavo')vRi[m.voceId]=(vRi[m.voceId]||0)+toNum(m.importo);});
+  const totRi=Object.values(vRi).reduce((s,v)=>s+v,0),totSp=Object.values(vSp).reduce((s,v)=>s+v,0),netto=totRi-totSp;
+  const label=anno?`Anno ${anno}`:(dal?`Dal ${fd(dal)} al ${fd(al)}`:`Al ${fd(al)}`);
+  document.getElementById('re-content').innerHTML=`
+    <div class="card" id="print-area">
+      <div style="margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid var(--ice2)">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);font-weight:600;margin-bottom:4px">Prospetto Economico</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--text)">Entrate e Spese — ${label}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+        <div><div style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--green);font-weight:600;padding-bottom:6px;border-bottom:2px solid var(--green-bg)">Entrate</div>
+          <div class="tbl-wrap" style="border-radius:0;border:none"><table><thead><tr><th>Voce</th><th>Categoria</th><th style="text-align:right">Totale</th></tr></thead>
+          <tbody>${GRV().map(v=>{const t=vRi[v.id]||0;if(!t)return'';return`<tr><td>${v.nome}</td><td><span class="badge bc" style="font-size:9px">${v.categoria||'—'}</span></td><td class="num pos">${fmt(t)}</td></tr>`;}).join('')}</tbody>
+          <tfoot><tr><td colspan="2">Totale Entrate</td><td class="num pos">${fmt(totRi)}</td></tr></tfoot></table></div>
+        </div>
+        <div><div style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--red);font-weight:600;padding-bottom:6px;border-bottom:2px solid var(--red-bg)">Spese</div>
+          <div class="tbl-wrap" style="border-radius:0;border:none"><table><thead><tr><th>Voce</th><th>Categoria</th><th style="text-align:right">Totale</th></tr></thead>
+          <tbody>${GSV().map(v=>{const t=vSp[v.id]||0;if(!t)return'';return`<tr><td>${v.nome}</td><td><span class="badge bc" style="font-size:9px">${v.categoria||'—'}</span></td><td class="num neg">${fmt(t)}</td></tr>`;}).join('')}</tbody>
+          <tfoot><tr><td colspan="2">Totale Spese</td><td class="num neg">${fmt(totSp)}</td></tr></tfoot></table></div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 0 0;border-top:2px solid var(--blue3);margin-top:16px">
+        <span style="font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:600;color:var(--text)">RISULTATO NETTO</span>
+        <span style="font-family:'DM Mono',monospace;font-size:20px;font-weight:500;color:${netto>=0?'var(--green)':'var(--red)'}">${fmt(netto)}</span>
+      </div>
+    </div>`;
+}
+
+/* ══════════════════════════════════════════════════
+   REPORT 3 — MENSILE
+══════════════════════════════════════════════════ */
+function renderRepMensile(){
+  document.getElementById('page-title').textContent='Report Mensile';
+  document.getElementById('topbar-actions').innerHTML=`<button class="btn" onclick="stampaPagina()"><i class="ti ti-printer"></i>Stampa / PDF</button>`;
+  const anni=[...new Set(GM().map(m=>m.data?m.data.substring(0,4):null).filter(Boolean))].sort().reverse();
+  const annoSel=anni[0]||new Date().getFullYear().toString();
+  document.getElementById('content').innerHTML=`
+    <div class="card" style="margin-bottom:14px"><div style="display:flex;gap:12px;align-items:center">
+      <span style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em">Anno</span>
+      <select id="rm-anno" onchange="aggRepMens()" style="padding:7px 11px;font-size:13px;background:var(--sky);border:1px solid var(--border);border-radius:var(--r);color:var(--text);font-family:'DM Sans',sans-serif;outline:none">
+        ${anni.map(a=>`<option value="${a}" ${a===annoSel?'selected':''}>${a}</option>`).join('')}
+      </select>
+    </div></div><div id="rm-content"></div>`;
+  aggRepMens();
+}
+function aggRepMens(){
+  const anno=(document.getElementById('rm-anno')||{value:''}).value||new Date().getFullYear().toString();
+  const mesi=['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
+  const movs=GM().filter(m=>m.data&&m.data.startsWith(anno));
+  const vSp=GSV(),vRi=GRV(),mEnt=Array(12).fill(0),mSp=Array(12).fill(0),bySV={},byRV={};
+  vSp.forEach(v=>bySV[v.id]=Array(12).fill(0));vRi.forEach(v=>byRV[v.id]=Array(12).fill(0));
+  movs.forEach(m=>{const mm=parseInt(m.data.substring(5,7))-1,imp=toNum(m.importo);
+    if(m.tipo==='ricavo'&&byRV[m.voceId]){byRV[m.voceId][mm]+=imp;mEnt[mm]+=imp;}
+    if(m.tipo==='spesa'&&bySV[m.voceId]){bySV[m.voceId][mm]+=imp;mSp[mm]+=imp;}
+  });
+  const thM=mesi.map(m=>`<th style="text-align:right;font-size:9.5px">${m}</th>`).join('');
+  const totRow=(arr,cls)=>`<td class="num ${cls}" style="font-weight:600;font-size:12px">${fmt(arr.reduce((s,v)=>s+v,0))}</td>`+arr.map(v=>`<td class="num ${cls}" style="font-weight:600">${v?fmt(v):'—'}</td>`).join('');
+  const voceRow=(v,map,cls)=>{const arr=map[v.id]||Array(12).fill(0);const tot=arr.reduce((s,x)=>s+x,0);if(!tot)return'';return`<tr><td style="padding-left:14px;font-size:12px;color:var(--text2)">${v.nome}<span style="margin-left:6px;font-size:9px;color:var(--text3)">${v.categoria||''}</span></td><td class="num ${cls}">${fmt(tot)}</td>${arr.map(x=>`<td class="num ${cls}">${x?fmt(x):'—'}</td>`).join('')}</tr>`;};
+  document.getElementById('rm-content').innerHTML=`
+    <div class="card" id="print-area" style="overflow-x:auto">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--text);margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)">Report Mensile — ${anno}</div>
+      <table style="min-width:960px">
+        <thead><tr style="background:var(--ice)"><th style="min-width:180px;font-size:10px">Voce</th><th style="text-align:right;font-size:10px">Totale</th>${thM}</tr></thead>
+        <tbody>
+          <tr style="background:var(--green-bg)"><td colspan="14" style="font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--green);padding:7px 13px;font-weight:600">Entrate</td></tr>
+          ${vRi.map(v=>voceRow(v,byRV,'pos')).join('')}
+          <tr style="background:var(--ice)"><td style="font-weight:600;font-size:12px">Totale Entrate</td>${totRow(mEnt,'pos')}</tr>
+          <tr style="background:var(--red-bg)"><td colspan="14" style="font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--red);padding:7px 13px;font-weight:600">Spese</td></tr>
+          ${vSp.map(v=>voceRow(v,bySV,'neg')).join('')}
+          <tr style="background:var(--ice)"><td style="font-weight:600;font-size:12px">Totale Spese</td>${totRow(mSp,'neg')}</tr>
+          <tr style="border-top:2px solid var(--blue3)">
+            <td style="font-family:'Cormorant Garamond',serif;font-size:14px;font-weight:600;color:var(--text)">Saldo Netto</td>
+            <td class="num" style="font-weight:600;font-size:13px">${fmt(mEnt.reduce((s,v)=>s+v,0)-mSp.reduce((s,v)=>s+v,0))}</td>
+            ${mEnt.map((e,i)=>{const n=e-mSp[i];return`<td class="num ${n>=0?'pos':'neg'}" style="font-weight:600">${fmt(n)}</td>`;}).join('')}
+          </tr>
+        </tbody>
+      </table>
+    </div>`;
+}
+
+/* ══════════════════════════════════════════════════
+   REPORT 4 — MENSILE PER CATEGORIA
+══════════════════════════════════════════════════ */
+function renderRepCatMensile(){
+  document.getElementById('page-title').textContent='Report Mensile per Categoria';
+  document.getElementById('topbar-actions').innerHTML=`<button class="btn" onclick="stampaPagina()"><i class="ti ti-printer"></i>Stampa / PDF</button>`;
+  const anni=[...new Set(GM().map(m=>m.data?m.data.substring(0,4):null).filter(Boolean))].sort().reverse();
+  const annoSel=anni[0]||new Date().getFullYear().toString();
+  const stl=`style="padding:7px 11px;font-size:13px;background:var(--sky);border:1px solid var(--border);border-radius:var(--r);color:var(--text);font-family:'DM Sans',sans-serif;outline:none"`;
+  document.getElementById('content').innerHTML=`
+    <div class="card" style="margin-bottom:14px">
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <span style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em">Anno</span>
+        <select id="rcm-anno" onchange="aggRepCatMens()" ${stl}>
+          ${anni.map(a=>`<option value="${a}" ${a===annoSel?'selected':''}>${a}</option>`).join('')}
+        </select>
+        <span style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em">Mostra</span>
+        <select id="rcm-tipo" onchange="aggRepCatMens()" ${stl}>
+          <option value="entrambi">Entrate e Spese</option>
+          <option value="spesa">Solo Spese</option>
+          <option value="ricavo">Solo Entrate</option>
+        </select>
+      </div>
+    </div>
+    <div id="rcm-content"></div>`;
+  aggRepCatMens();
+}
+
+function aggRepCatMens(){
+  const anno  = (document.getElementById('rcm-anno')||{value:''}).value || new Date().getFullYear().toString();
+  const filtro= (document.getElementById('rcm-tipo')||{value:''}).value || 'entrambi';
+  const mesi  = ['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
+  const movs  = GM().filter(m=>m.data&&m.data.startsWith(anno));
+
+  // Raccogli categorie usate nei movimenti per tipo
+  const catSp = new Set(), catRi = new Set();
+  movs.forEach(m=>{
+    if(m.tipo==='spesa'  && m.categoria) catSp.add(m.categoria);
+    if(m.tipo==='ricavo' && m.categoria) catRi.add(m.categoria);
+  });
+
+  // Aggiungi categorie definite nel PDC anche se non usate nell'anno
+  getCat('spesa').forEach(c=>catSp.add(c));
+  getCat('ricavo').forEach(c=>catRi.add(c));
+
+  // Accumula per categoria e mese
+  const spByCat = {}, riByCat = {};
+  [...catSp].forEach(c=>spByCat[c]=Array(12).fill(0));
+  [...catRi].forEach(c=>riByCat[c]=Array(12).fill(0));
+  const mEnt=Array(12).fill(0), mSp=Array(12).fill(0);
+
+  movs.forEach(m=>{
+    const mm  = parseInt(m.data.substring(5,7))-1;
+    const imp = toNum(m.importo);
+    const cat = m.categoria || '(Nessuna)';
+    if(m.tipo==='spesa'){
+      if(!spByCat[cat]) spByCat[cat]=Array(12).fill(0);
+      spByCat[cat][mm]+=imp; mSp[mm]+=imp;
+    }
+    if(m.tipo==='ricavo'){
+      if(!riByCat[cat]) riByCat[cat]=Array(12).fill(0);
+      riByCat[cat][mm]+=imp; mEnt[mm]+=imp;
+    }
+  });
+
+  const thM   = mesi.map(m=>`<th style="text-align:right;font-size:9.5px;min-width:72px">${m}</th>`).join('');
+  const totAnn= arr=>arr.reduce((s,v)=>s+v,0);
+  const totRow= (arr,cls,label)=>`
+    <tr style="background:var(--ice)">
+      <td style="font-weight:600;font-size:12px">${label}</td>
+      <td class="num ${cls}" style="font-weight:600;font-size:12px">${fmt(totAnn(arr))}</td>
+      ${arr.map(v=>`<td class="num ${cls}" style="font-weight:600">${v?fmt(v):'—'}</td>`).join('')}
+    </tr>`;
+  const catRow= (cat,arr,cls)=>{
+    const tot=totAnn(arr); if(!tot) return '';
+    return`<tr>
+      <td style="padding-left:16px;font-size:12px;color:var(--text2)">
+        <span class="badge bc" style="font-size:9px;margin-right:6px">${cat}</span>
+      </td>
+      <td class="num ${cls}">${fmt(tot)}</td>
+      ${arr.map(v=>`<td class="num ${cls}">${v?fmt(v):'—'}</td>`).join('')}
+    </tr>`;
+  };
+
+  const sezioneSpese = filtro!=='ricavo' ? `
+    <tr style="background:var(--red-bg)">
+      <td colspan="14" style="font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--red);padding:8px 13px;font-weight:600">
+        <i class="ti ti-arrow-down-circle" style="font-size:12px;margin-right:4px"></i>SPESE PER CATEGORIA
+      </td>
+    </tr>
+    ${Object.entries(spByCat).sort((a,b)=>totAnn(b[1])-totAnn(a[1])).map(([c,arr])=>catRow(c,arr,'neg')).join('')}
+    ${totRow(mSp,'neg','Totale Spese')}` : '';
+
+  const sezioneEntrate = filtro!=='spesa' ? `
+    <tr style="background:var(--green-bg)">
+      <td colspan="14" style="font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--green);padding:8px 13px;font-weight:600">
+        <i class="ti ti-arrow-up-circle" style="font-size:12px;margin-right:4px"></i>ENTRATE PER CATEGORIA
+      </td>
+    </tr>
+    ${Object.entries(riByCat).sort((a,b)=>totAnn(b[1])-totAnn(a[1])).map(([c,arr])=>catRow(c,arr,'pos')).join('')}
+    ${totRow(mEnt,'pos','Totale Entrate')}` : '';
+
+  const saldiNetti = filtro==='entrambi' ? `
+    <tr style="border-top:2px solid var(--blue3)">
+      <td style="font-family:'Cormorant Garamond',serif;font-size:14px;font-weight:600;color:var(--text)">Saldo Netto</td>
+      <td class="num" style="font-weight:600;font-size:13px">${fmt(totAnn(mEnt)-totAnn(mSp))}</td>
+      ${mEnt.map((e,i)=>{const n=e-mSp[i];return`<td class="num ${n>=0?'pos':'neg'}" style="font-weight:600">${fmt(n)}</td>`;}).join('')}
+    </tr>` : '';
+
+  document.getElementById('rcm-content').innerHTML=`
+    <div class="card" id="print-area" style="overflow-x:auto">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--text);margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)">
+        Report per Categoria — ${anno}
+      </div>
+      <table style="min-width:980px">
+        <thead>
+          <tr style="background:var(--ice)">
+            <th style="min-width:200px;font-size:10px">Categoria</th>
+            <th style="text-align:right;font-size:10px;min-width:90px">Totale Anno</th>
+            ${thM}
+          </tr>
+        </thead>
+        <tbody>
+          ${sezioneEntrate}
+          ${sezioneSpese}
+          ${saldiNetti}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+/* ══════════════════════════════════════════════════
+   ARCHIVIO
+══════════════════════════════════════════════════ */
+function renderArchivio(){
+  document.getElementById('page-title').textContent='Backup e Ripristino';
+  document.getElementById('topbar-actions').innerHTML='';
+  const ultimoStr = localStorage.getItem(`lmf_${CU}_ultimo_backup`);
+  const ultimoLabel = ultimoStr
+    ? `${new Date(ultimoStr).toLocaleDateString('it-IT')} alle ${new Date(ultimoStr).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}`
+    : 'Mai eseguito';
+  const giorni = ultimoStr ? Math.floor((new Date()-new Date(ultimoStr))/(1000*60*60*24)) : null;
+  const statoColore = !ultimoStr ? 'var(--red)' : giorni > 60 ? 'var(--red)' : giorni > 30 ? 'var(--amber)' : 'var(--green)';
+  const statoTesto  = !ultimoStr ? '⚠ Nessun backup' : giorni > 30 ? `⚠ ${giorni} giorni fa` : `✓ ${giorni} giorni fa`;
+
+  document.getElementById('content').innerHTML=`
+    <div id="backup-conf" class="alert alert-ok" style="display:none;margin-bottom:14px"><i class="ti ti-circle-check"></i><strong>Backup scaricato con successo!</strong> Il file è stato salvato nella cartella Download.</div>
+    <div class="alert alert-info" style="margin-bottom:16px"><i class="ti ti-shield-check"></i>
+      I dati sono salvati nel browser (localStorage). Se cancelli la cronologia o cambi browser, i dati vengono persi.
+      <strong>Esegui un backup almeno una volta al mese.</strong>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-download" style="color:var(--green);font-size:15px"></i> Esporta Backup</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:8px 12px;background:var(--ice);border-radius:var(--r);border:1px solid var(--border)">
+          <i class="ti ti-clock" style="font-size:13px;color:var(--text3)"></i>
+          <span style="font-size:12px;color:var(--text2)">Ultimo backup: </span>
+          <span style="font-size:12px;font-weight:600;color:${statoColore}">${ultimoLabel}</span>
+        </div>
+        <p style="color:var(--text2);font-size:13px;margin-bottom:16px;line-height:1.6">Scarica un file JSON con tutti i dati dell'utente corrente: piano dei conti, movimenti e impostazioni.</p>
+        <button class="btn btn-success" onclick="esporta()"><i class="ti ti-download"></i>Scarica Backup JSON</button>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-upload" style="color:var(--amber);font-size:15px"></i> Importa / Ripristina</div>
+        <div class="alert alert-warn" style="margin-bottom:12px"><i class="ti ti-alert-triangle"></i><strong>Attenzione:</strong> il ripristino sovrascrive tutti i dati attuali dell'utente corrente.</div>
+        <p style="color:var(--text2);font-size:13px;margin-bottom:16px;line-height:1.6">Carica un file <code>.json</code> esportato in precedenza per ripristinare i dati.</p>
+        <input type="file" id="imp-file" accept=".json" onchange="importa(this)" style="display:none">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <button class="btn btn-warn" onclick="document.getElementById('imp-file').click()"><i class="ti ti-file-upload"></i>Seleziona file JSON</button>
+            <span style="font-size:11px;color:var(--text3)">PC / Mac</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <button class="btn" style="border-color:var(--blue);color:var(--blue)" onclick="apriIncollaJson()"><i class="ti ti-clipboard"></i>Incolla JSON</button>
+            <span style="font-size:11px;color:var(--text3)">iPad / iPhone / Android</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Riepilogo Archivio</div>
+      <div class="metrics" style="margin-bottom:0">
+        <div class="metric"><div class="stripe" style="background:var(--blue)"></div><div class="ml">Conti Portafoglio</div><div class="mv">${GP().length}</div></div>
+        <div class="metric"><div class="stripe" style="background:var(--red)"></div><div class="ml">Voci di Spesa</div><div class="mv">${GSV().length}</div></div>
+        <div class="metric"><div class="stripe" style="background:var(--green)"></div><div class="ml">Voci di Ricavo</div><div class="mv">${GRV().length}</div></div>
+        <div class="metric"><div class="stripe" style="background:var(--blue3)"></div><div class="ml">Movimenti totali</div><div class="mv">${GM().length}</div></div>
+        <div class="metric"><div class="stripe" style="background:${statoColore}"></div><div class="ml">Stato Backup</div><div class="mv" style="font-size:14px;color:${statoColore}">${statoTesto}</div><div class="ms">${ultimoLabel}</div></div>
+      </div>
+    </div>`;
+
+}
+function esporta(){
+  const b={versione:'2.3',utente:CU,data:new Date().toISOString(),portafoglio:GP(),speseVoci:GSV(),ricaviVoci:GRV(),movimenti:GM()};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(b,null,2)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download=`lmf_backup_${CU}_${td()}.json`;a.click();URL.revokeObjectURL(url);
+  // registra data ultimo backup
+  localStorage.setItem(`lmf_${CU}_ultimo_backup`, new Date().toISOString());
+  chiudiBanner();
+  // mostra conferma
+  const conf = document.getElementById('backup-conf');
+  if(conf){ conf.style.display='flex'; setTimeout(()=>conf.style.display='none',4000); }
+}
+function importa(input){
+  const file=input.files[0];if(!file)return;
+  input.value='';
+  const reader=new FileReader();
+  reader.onerror=function(){ showErr('imp-err','Errore lettura file. Usa Incolla JSON.'); };
+  reader.onload=function(e){
+    try{ elaboraJsonImport(e.target.result); }
+    catch(err){ showErr('imp-err','Errore nel file: '+err.message); }
+  };
+  reader.readAsText(file,'UTF-8');
+}
+
+function apriIncollaJson(){
+  showModal('<h3><i class="ti ti-clipboard" style="color:var(--blue)"></i> Incolla JSON di Backup</h3>'
+    +'<div class="alert alert-info" style="margin-bottom:12px"><i class="ti ti-info-circle"></i>'
+    +'Incolla qui il contenuto del file di backup JSON copiato dalle Note o da altro testo.</div>'
+    +'<textarea id="json-paste" placeholder="Incolla qui il contenuto JSON del backup..." '
+    +'style="width:100%;height:200px;font-family:monospace;font-size:11px;'
+    +'background:var(--sky);border:1px solid var(--border);border-radius:var(--r);'
+    +'padding:10px;color:var(--text);resize:vertical;outline:none;display:block"></textarea>'
+    +'<div id="paste-err" class="err" style="margin-top:6px"></div>'
+    +'<div class="modal-actions">'
+    +'<button class="btn" onclick="closeModal()">Annulla</button>'
+    +'<button class="btn btn-primary" onclick="caricaJsonIncollato()"><i class="ti ti-upload"></i>Carica</button>'
+    +'</div>');
+  setTimeout(function(){ var t=document.getElementById('json-paste'); if(t) t.focus(); },100);
+}
+
+function caricaJsonIncollato(){
+  const testo=(document.getElementById('json-paste')||{value:''}).value.trim();
+  if(!testo){ showErr('paste-err','Incolla prima il contenuto JSON.'); return; }
+  try{ elaboraJsonImport(testo); }
+  catch(err){ showErr('paste-err','JSON non valido: '+err.message); }
+}
+
+function elaboraJsonImport(testo){
+  const data=JSON.parse(testo);
+  if(!data.portafoglio && !data.movimenti) throw new Error('File non riconosciuto come backup valido.');
+  const dataLabel=data.data?new Date(data.data).toLocaleDateString('it-IT'):'data sconosciuta';
+  const nMov=(data.movimenti||[]).length;
+  showModal('<h3><i class="ti ti-upload" style="color:var(--amber)"></i> Conferma Ripristino</h3>'
+    +'<div class="alert alert-warn" style="margin-bottom:14px"><i class="ti ti-alert-triangle"></i>'
+    +'<strong>Attenzione:</strong> i dati attuali verranno sostituiti.</div>'
+    +'<div style="background:var(--ice);border:1px solid var(--border);border-radius:var(--r2);padding:14px;margin-bottom:4px">'
+    +'<div style="font-size:12px;color:var(--text2);margin-bottom:6px">Backup del <strong>'+dataLabel+'</strong></div>'
+    +'<div style="font-size:12px;color:var(--text3)">'
+    +(data.portafoglio||[]).length+' conti &nbsp;·&nbsp; '
+    +nMov+' movimenti &nbsp;·&nbsp; '
+    +(data.speseVoci||[]).length+' voci spesa &nbsp;·&nbsp; '
+    +(data.ricaviVoci||[]).length+' voci ricavo'
+    +'</div></div>'
+    +'<div class="modal-actions">'
+    +'<button class="btn" onclick="closeModal()">Annulla</button>'
+    +'<button class="btn btn-primary" id="btn-conf-import"><i class="ti ti-check"></i>Ripristina</button>'
+    +'</div>');
+  window._importData=data;
+  setTimeout(function(){
+    var btn=document.getElementById('btn-conf-import');
+    if(btn) btn.onclick=function(){ confermaimport(window._importData); };
+  },50);
+}
+
+function confermaimport(data){
+  if(data.portafoglio) SP(data.portafoglio);
+  if(data.speseVoci)   SSV(data.speseVoci);
+  if(data.ricaviVoci)  SRV(data.ricaviVoci);
+  if(data.movimenti)   SM(data.movimenti);
+  window._importData=null;
+  closeModal();
+  showModal('<h3><i class="ti ti-circle-check" style="color:var(--green)"></i> Ripristino completato</h3>'
+    +'<div class="alert alert-ok"><i class="ti ti-check"></i>Dati caricati correttamente su Firebase.</div>'
+    +'<div class="modal-actions"><button class="btn btn-primary" onclick="closeModal();nav(\'dashboard\')"><i class="ti ti-layout-dashboard"></i>Vai alla Dashboard</button></div>');
+}
+
+/* ══════════════════════════════════════════════════
+   MODAL / STAMPA / INIT
+══════════════════════════════════════════════════ */
+function showModal(html){document.getElementById('modal-container').innerHTML='<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal">'+html+'</div></div>';}
+function closeModal(){document.getElementById('modal-container').innerHTML='';}
+function conferma(msg,onSi){
+  showModal('<h3 style="font-size:16px;border:none;padding-bottom:8px"><i class="ti ti-alert-triangle" style="color:var(--amber)"></i> Conferma</h3>'
+    +'<p style="color:var(--text2);font-size:13px;line-height:1.6;margin-bottom:20px">'+msg+'</p>'
+    +'<div class="modal-actions">'
+    +'<button class="btn" onclick="closeModal()">Annulla</button>'
+    +'<button class="btn btn-danger" id="btn-si-conf">Conferma</button>'
+    +'</div>');
+  document.getElementById('btn-si-conf').addEventListener('click',function(){closeModal();onSi();});
+}
+function stampaPagina(){
+  const el=document.getElementById('print-area');if(!el){window.print();return;}
+  const w=window.open('','_blank');
+  w.document.write(`<html><head><title>Le Mie Finanze</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=DM+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>body{font-family:'DM Sans',sans-serif;font-size:12px;color:#0f2340;background:#fff;padding:24px}table{width:100%;border-collapse:collapse;margin-bottom:12px}th{padding:7px 10px;text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:#7a9bbf;background:#eef4fb;border-bottom:1px solid #ccdcee}td{padding:8px 10px;border-bottom:1px solid #eef4fb;font-size:11px}.num{text-align:right;font-family:'DM Mono',monospace}.pos{color:#16865c}.neg{color:#c0392b}tfoot td{background:#eef4fb;font-weight:600;border-top:2px solid #ccdcee}</style>
+    </head><body>${el.innerHTML}</body></html>`);
+  w.document.close();w.print();
+}
+/* ── FIREBASE LOADER DINAMICO ──
+   Carica gli SDK Firebase a runtime tramite createElement
+   Funziona sia con file:// che con http://
+── */
+(function(){
+  var cfg={
+    apiKey:"AIzaSyBPPgDPf3UDavZ65pY88OIjdwO-VkJxNK0",
+    authDomain:"lemiefinanze-ee62f.firebaseapp.com",
+    projectId:"lemiefinanze-ee62f",
+    storageBucket:"lemiefinanze-ee62f.firebasestorage.app",
+    messagingSenderId:"639700802679",
+    appId:"1:639700802679:web:c6277768f0ca80b13a7a72"
+  };
+
+  var BASE="https://www.gstatic.com/firebasejs/9.23.0/";
+  var sdks=[
+    BASE+"firebase-app-compat.js",
+    BASE+"firebase-auth-compat.js",
+    BASE+"firebase-firestore-compat.js"
+  ];
+
+  // Mostra schermata di caricamento
+  function mostraCaricamento(){
+    var ls=document.getElementById('login-screen');
+    if(!ls) return;
+    ls.style.display='flex';
+    var box=ls.querySelector('.login-box');
+    if(box) box.innerHTML='<div style="text-align:center;padding:40px 20px">'
+      +'<div style="font-size:48px;animation:lmf-spin 1s linear infinite;display:inline-block;margin-bottom:16px">⟳</div>'
+      +'<div style="font-family:\'Cormorant Garamond\',serif;font-size:22px;color:#0f2340;margin-bottom:8px">Le Mie Finanze</div>'
+      +'<div style="font-size:13px;color:#7a9bbf" id="load-msg">Caricamento in corso...</div>'
+      +'</div>';
+  }
+
+  function aggiornaMsg(msg){
+    var el=document.getElementById('load-msg');
+    if(el) el.textContent=msg;
+  }
+
+  function mostraErrore(msg){
+    var ls=document.getElementById('login-screen');
+    if(!ls) return;
+    ls.style.display='flex';
+    var box=ls.querySelector('.login-box');
+    if(box) box.innerHTML='<div style="text-align:center;padding:30px 20px">'
+      +'<div style="font-size:40px;margin-bottom:12px">⚠️</div>'
+      +'<div style="font-size:16px;font-weight:600;color:#c0392b;margin-bottom:12px">Connessione necessaria</div>'
+      +'<div style="font-size:13px;color:#3a5a80;line-height:1.6;margin-bottom:20px">'+msg+'</div>'
+      +'<button onclick="location.reload()" style="background:#1d72d2;color:#fff;border:none;border-radius:8px;'
+      +'padding:10px 24px;font-size:14px;cursor:pointer">Riprova</button>'
+      +'</div>';
+  }
+
+  // Carica uno script e restituisce una Promise
+  function loadScript(url){
+    return new Promise(function(resolve,reject){
+      var s=document.createElement('script');
+      s.src=url;
+      s.onload=resolve;
+      s.onerror=function(){ reject(new Error('Impossibile caricare: '+url)); };
+      document.head.appendChild(s);
+    });
+  }
+
+  // Prova a caricare da CDN con fallback multipli
+  var CDN_URLS = [
+    // CDN principale Google
+    'https://www.gstatic.com/firebasejs/9.23.0/',
+    // Fallback jsdelivr
+    'https://cdn.jsdelivr.net/npm/firebase@9.23.0/compat/',
+  ];
+
+  function loadScript(url){
+    return new Promise(function(resolve,reject){
+      var s=document.createElement('script');
+      s.src=url;
+      s.onload=resolve;
+      s.onerror=function(){ reject(new Error(url)); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function tryLoadSdk(sdkName, cdnIdx){
+    if(cdnIdx>=CDN_URLS.length){
+      mostraErroreConnessione();
+      return;
+    }
+    var url=CDN_URLS[cdnIdx]+sdkName;
+    loadScript(url).then(function(){
+      return Promise.resolve();
+    }).catch(function(){
+      // prova CDN successivo
+      tryLoadSdk(sdkName, cdnIdx+1);
+    });
+  }
+
+  var SDKS=['firebase-app-compat.js','firebase-auth-compat.js','firebase-firestore-compat.js'];
+  var loadedCount=0;
+
+  function loadAll(idx){
+    if(idx>=SDKS.length){ inizializzaFirebase(); return; }
+    aggiornaMsg('Connessione... ('+(idx+1)+'/'+SDKS.length+')');
+    loadScript(CDN_URLS[0]+SDKS[idx])
+      .then(function(){ loadedCount++; loadAll(idx+1); })
+      .catch(function(){
+        // Fallback jsdelivr
+        loadScript(CDN_URLS[1]+SDKS[idx])
+          .then(function(){ loadedCount++; loadAll(idx+1); })
+          .catch</script>
+
+<!-- Firebase via ES Modules — funziona su GitHub Pages e qualsiasi HTTPS -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+         createUserWithEmailAndPassword, sendPasswordResetEmail,
+         signOut, updateProfile } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js';
+import { getFirestore, doc, getDoc, setDoc,
+         onSnapshot, enableIndexedDbPersistence } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js';
+
+var cfg={
+  apiKey:"AIzaSyBPPgDPf3UDavZ65pY88OIjdwO-VkJxNK0",
+  authDomain:"lemiefinanze-ee62f.firebaseapp.com",
+  projectId:"lemiefinanze-ee62f",
+  storageBucket:"lemiefinanze-ee62f.firebasestorage.app",
+  messagingSenderId:"639700802679",
+  appId:"1:639700802679:web:c6277768f0ca80b13a7a72"
+};
+
+var app = initializeApp(cfg);
+var auth = getAuth(app);
+var db = getFirestore(app);
+
+// Esponi globalmente per le funzioni nel main script
+window._auth = auth;
+window._db = db;
+window._signIn = function(email,pw){ return signInWithEmailAndPassword(auth,email,pw); };
+window._createUser = function(email,pw){ return createUserWithEmailAndPassword(auth,email,pw); };
+window._updateProfile = function(user,data){ return updateProfile(user,data); };
+window._resetPw = function(email){ return sendPasswordResetEmail(auth,email); };
+window._signOut = function(){ return signOut(auth); };
+window._docRef = function(uid){ return doc(db,'utenti',uid); };
+window._getDoc = function(ref){ return getDoc(ref); };
+window._setDoc = function(ref,data,opts){ return setDoc(ref,data,opts||{}); };
+window._onSnapshot = function(ref,cb,err){ return onSnapshot(ref,cb,err); };
+
+// Persistenza offline
+enableIndexedDbPersistence(db).catch(function(e){
+  console.log('Offline persistence:', e.code);
+});
+
+// Mostra spinner mentre inizializza
+var ls = document.getElementById('login-screen');
+if(ls){
+  var box = ls.querySelector('.login-box');
+  if(box){
+    window._loginBoxHtml = box.innerHTML;
+    box.innerHTML = '<div style="text-align:center;padding:40px 20px">'
+      +'<div style="font-size:48px;animation:lmf-spin 1s linear infinite;display:inline-block;margin-bottom:16px">⟳</div>'
+      +'<div style="font-family:'Cormorant Garamond',serif;font-size:22px;color:#0f2340;margin-bottom:8px">Le Mie Finanze</div>'
+      +'<div style="font-size:13px;color:#7a9bbf">Connessione in corso...</div>'
+      +'</div>';
+  }
+}
+
+// Auth state listener
+onAuthStateChanged(auth, function(user){
+  var ls2 = document.getElementById('login-screen');
+  var box2 = ls2 ? ls2.querySelector('.login-box') : null;
+  if(user){
+    doLogin(user.uid, user.displayName || user.email.split('@')[0]);
+  } else {
+    if(typeof _stopListener === 'function') _stopListener();
+    CU = null;
+    _cache = {portafoglio:[],spese_voci:[],ricavi_voci:[],movimenti:[]};
+    if(ls2) ls2.style.display = 'flex';
+    if(box2 && window._loginBoxHtml) box2.innerHTML = window._loginBoxHtml;
+    document.getElementById('app').style.display = 'none';
+    if(typeof switchTab === 'function') switchTab('login');
+  }
+});
+</script>
+</body>
+</html>
