@@ -1809,18 +1809,13 @@ function stampaPagina(){
         // Fallback jsdelivr
         loadScript(CDN_URLS[1]+SDKS[idx])
           .then(function(){ loadedCount++; loadAll(idx+1); })
-          .catch</script>
+          .catch
 
-<!-- Firebase via ES Modules — funziona su GitHub Pages e qualsiasi HTTPS -->
-<script type="module">
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js';
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword,
-         createUserWithEmailAndPassword, sendPasswordResetEmail,
-         signOut, updateProfile } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js';
-import { getFirestore, doc, getDoc, setDoc,
-         onSnapshot, enableIndexedDbPersistence } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js';
-
-var cfg={
+/* ══════════════════════════════════════════════════
+   FIREBASE INIT — dynamic import() nel main script
+   Funziona su GitHub Pages (HTTPS) senza moduli ES
+══════════════════════════════════════════════════ */
+var _fbCfg={
   apiKey:"AIzaSyBPPgDPf3UDavZ65pY88OIjdwO-VkJxNK0",
   authDomain:"lemiefinanze-ee62f.firebaseapp.com",
   projectId:"lemiefinanze-ee62f",
@@ -1829,35 +1824,13 @@ var cfg={
   appId:"1:639700802679:web:c6277768f0ca80b13a7a72"
 };
 
-var app = initializeApp(cfg);
-var auth = getAuth(app);
-var db = getFirestore(app);
-
-// Esponi globalmente per le funzioni nel main script
-window._auth = auth;
-window._db = db;
-window._signIn = function(email,pw){ return signInWithEmailAndPassword(auth,email,pw); };
-window._createUser = function(email,pw){ return createUserWithEmailAndPassword(auth,email,pw); };
-window._updateProfile = function(user,data){ return updateProfile(user,data); };
-window._resetPw = function(email){ return sendPasswordResetEmail(auth,email); };
-window._signOut = function(){ return signOut(auth); };
-window._docRef = function(uid){ return doc(db,'utenti',uid); };
-window._getDoc = function(ref){ return getDoc(ref); };
-window._setDoc = function(ref,data,opts){ return setDoc(ref,data,opts||{}); };
-window._onSnapshot = function(ref,cb,err){ return onSnapshot(ref,cb,err); };
-
-// Persistenza offline
-enableIndexedDbPersistence(db).catch(function(e){
-  console.log('Offline persistence:', e.code);
-});
-
-// Mostra spinner mentre inizializza
-var ls = document.getElementById('login-screen');
-if(ls){
-  var box = ls.querySelector('.login-box');
+function _mostraSpinner(){
+  var ls=document.getElementById('login-screen');
+  if(!ls) return;
+  var box=ls.querySelector('.login-box');
   if(box){
-    window._loginBoxHtml = box.innerHTML;
-    box.innerHTML = '<div style="text-align:center;padding:40px 20px">'
+    window._loginBoxHtml=box.innerHTML;
+    box.innerHTML='<div style="text-align:center;padding:40px 20px">'
       +'<div style="font-size:48px;animation:lmf-spin 1s linear infinite;display:inline-block;margin-bottom:16px">⟳</div>'
       +'<div style="font-family:'Cormorant Garamond',serif;font-size:22px;color:#0f2340;margin-bottom:8px">Le Mie Finanze</div>'
       +'<div style="font-size:13px;color:#7a9bbf">Connessione in corso...</div>'
@@ -1865,21 +1838,73 @@ if(ls){
   }
 }
 
-// Auth state listener
-onAuthStateChanged(auth, function(user){
-  var ls2 = document.getElementById('login-screen');
-  var box2 = ls2 ? ls2.querySelector('.login-box') : null;
-  if(user){
-    doLogin(user.uid, user.displayName || user.email.split('@')[0]);
-  } else {
-    if(typeof _stopListener === 'function') _stopListener();
-    CU = null;
-    _cache = {portafoglio:[],spese_voci:[],ricavi_voci:[],movimenti:[]};
-    if(ls2) ls2.style.display = 'flex';
-    if(box2 && window._loginBoxHtml) box2.innerHTML = window._loginBoxHtml;
-    document.getElementById('app').style.display = 'none';
-    if(typeof switchTab === 'function') switchTab('login');
-  }
+function _ripristinaLogin(){
+  var ls=document.getElementById('login-screen');
+  if(!ls) return;
+  ls.style.display='flex';
+  var box=ls.querySelector('.login-box');
+  if(box && window._loginBoxHtml) box.innerHTML=window._loginBoxHtml;
+  document.getElementById('app').style.display='none';
+  switchTab('login');
+}
+
+function _avviaFirebase(fbApp,fbAuth,fbFirestore){
+  var app=fbApp.initializeApp(_fbCfg);
+  var auth=fbAuth.getAuth(app);
+  var db=fbFirestore.getFirestore(app);
+
+  window._auth=auth;
+  window._db=db;
+
+  // Funzioni auth esposte globalmente
+  window._signIn=function(e,p){return fbAuth.signInWithEmailAndPassword(auth,e,p);};
+  window._createUser=function(e,p){return fbAuth.createUserWithEmailAndPassword(auth,e,p);};
+  window._updateProfile=function(u,d){return fbAuth.updateProfile(u,d);};
+  window._resetPw=function(e){return fbAuth.sendPasswordResetEmail(auth,e);};
+  window._signOut=function(){return fbAuth.signOut(auth);};
+  window._docRef=function(uid){return fbFirestore.doc(db,'utenti',uid);};
+  window._getDoc=function(r){return fbFirestore.getDoc(r);};
+  window._setDoc=function(r,d,o){return fbFirestore.setDoc(r,d,o||{});};
+  window._onSnapshot=function(r,cb,e){return fbFirestore.onSnapshot(r,cb,e);};
+
+  // Persistenza offline
+  fbFirestore.enableIndexedDbPersistence(db)
+    .catch(function(e){console.log('Offline persistence:',e.code);});
+
+  // Auth state listener
+  fbAuth.onAuthStateChanged(auth,function(user){
+    if(user){
+      doLogin(user.uid, user.displayName||user.email.split('@')[0]);
+    } else {
+      _stopListener();
+      CU=null;
+      _cache={portafoglio:[],spese_voci:[],ricavi_voci:[],movimenti:[]};
+      _ripristinaLogin();
+    }
+  });
+}
+
+// Carica Firebase con import() dinamico — funziona su HTTPS senza moduli ES
+window.addEventListener('DOMContentLoaded',function(){
+  _mostraSpinner();
+  var BASE='https://www.gstatic.com/firebasejs/9.23.0/';
+  Promise.all([
+    import(BASE+'firebase-app.js'),
+    import(BASE+'firebase-auth.js'),
+    import(BASE+'firebase-firestore.js')
+  ]).then(function(mods){
+    _avviaFirebase(mods[0],mods[1],mods[2]);
+  }).catch(function(e){
+    console.error('Firebase load error:',e);
+    var ls=document.getElementById('login-screen');
+    var box=ls?ls.querySelector('.login-box'):null;
+    if(box) box.innerHTML='<div style="text-align:center;padding:30px 20px">'
+      +'<div style="font-size:40px;margin-bottom:12px">⚠️</div>'
+      +'<div style="font-size:15px;font-weight:600;color:#c0392b;margin-bottom:10px">Errore di connessione</div>'
+      +'<div style="font-size:13px;color:#3a5a80;margin-bottom:16px">Controlla la connessione internet e ricarica.</div>'
+      +'<button onclick="location.reload()" style="background:#1d72d2;color:#fff;border:none;border-radius:8px;padding:10px 24px;font-size:14px;cursor:pointer">Ricarica</button>'
+      +'</div>';
+  });
 });
 </script>
 </body>
